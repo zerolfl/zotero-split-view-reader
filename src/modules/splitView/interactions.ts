@@ -25,7 +25,7 @@ export interface SplitInteractionsDependencies {
     listener: EventListener,
     options?: boolean | AddEventListenerOptions,
   ): void;
-  updateScrollbarColors(tabID: string): void;
+  updateToolbar(tabID: string): void;
 }
 
 export class SplitInteractions {
@@ -214,7 +214,7 @@ export class SplitInteractions {
       this.deps.sync.startSyncPolling(tabID);
     }
 
-    this.deps.updateScrollbarColors(tabID);
+    this.deps.updateToolbar(tabID);
     if (state.leftParentItemID === state.rightParentItemID) return;
     const parentItemID =
       side === "left" ? state.leftParentItemID : state.rightParentItemID;

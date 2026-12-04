@@ -54,3 +54,6 @@ splitview-select-second-pdf = Type to search or Esc to exit
 splitview-select-reader-attachment = Type to search or Esc to exit
 splitview-no-open-attachment = No open reader attachment found
 splitview-attachment-not-found = No reader attachment found
+
+splitview-toolbar-left = Left view
+splitview-toolbar-right = Right view

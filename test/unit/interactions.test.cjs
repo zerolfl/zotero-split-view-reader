@@ -134,7 +134,7 @@ function setup() {
       target.addEventListener(type, listener, options);
       current.eventListeners.push({ target, type, listener, options });
     },
-    updateScrollbarColors: (...args) => paneCalls.push(["scrollbar", ...args]),
+    updateToolbar: (...args) => paneCalls.push(["toolbar", ...args]),
   });
   return rt;
 }

@@ -12,8 +12,8 @@ function setup() {
     registerReaderContextMenu: () => events.push("reader-menu"),
     registerTabLookup: (win) => events.push(["tabs", win]),
     clearLegacySyncPreference: () => events.push("clear-legacy-pref"),
-    registerScrollbarPreferences: (prefix) =>
-      events.push(["scrollbar-prefs", prefix]),
+    registerToolbarPreferences: (prefix) =>
+      events.push(["toolbar-prefs", prefix]),
     registerTitlePreference: (name) => events.push(["title-pref", name]),
     registerReadAloud: () => events.push("read-aloud"),
     registerCommandPalette: (win) => events.push(["commands", win]),
@@ -29,7 +29,7 @@ test("registers preference observers after clearing the retired preference", () 
 
   assert.deepEqual(events, [
     "clear-legacy-pref",
-    ["scrollbar-prefs", "extensions.split-view"],
+    ["toolbar-prefs", "extensions.split-view"],
     ["title-pref", "extensions.split-view.splitTabsTitle"],
     "read-aloud",
   ]);

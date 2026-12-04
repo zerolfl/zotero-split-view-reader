@@ -14,7 +14,7 @@ function setup() {
   const service = new SplitPrimaryView({
     getState: (tabID) => (tabID === "split" ? state : null),
     stopSyncPolling: (tabID) => events.push(["stop", tabID]),
-    updateScrollbarColors: (tabID) => events.push(["scrollbar", tabID]),
+    updateToolbar: (tabID) => events.push(["toolbar", tabID]),
     initSyncState: (tabID) => events.push(["init", tabID]),
     startSyncPolling: (tabID) => events.push(["start", tabID]),
     updateSession: (tabID) => events.push(["session", tabID]),
@@ -55,7 +55,7 @@ test("switching the primary side restarts sync and persists the change", () => {
   assert.equal(state.lastPrimaryScroll, null);
   assert.deepEqual(
     events.map(([name]) => name),
-    ["stop", "scrollbar", "init", "start", "session"],
+    ["stop", "toolbar", "init", "start", "session"],
   );
 });
 
@@ -66,7 +66,7 @@ test("clearing the primary disables sync and ignores missing or closing tabs", (
   assert.equal(state.primarySide, null);
   assert.deepEqual(
     events.map(([name]) => name),
-    ["stop", "scrollbar", "session"],
+    ["stop", "toolbar", "session"],
   );
 
   events.length = 0;

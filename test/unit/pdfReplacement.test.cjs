@@ -51,7 +51,6 @@ function setup({ selectedPDF, initializeReader, active = true } = {}) {
     setupCtrlKeyListener: (...args) => events.push(["ctrl", ...args]),
     setupZoomButtonListeners: (...args) => events.push(["zoom", ...args]),
     stopSyncPolling: (id) => events.push(["stop", id]),
-    updateScrollbarColors: (id) => events.push(["scrollbar", id]),
     bindAnnotations: () => events.push(["annotations"]),
     updateSession: (id) => events.push(["session", id]),
     renameTab: async (id) => events.push(["rename", id]),

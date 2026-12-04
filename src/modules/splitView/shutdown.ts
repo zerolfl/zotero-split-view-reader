@@ -11,7 +11,7 @@ export interface SplitViewShutdownDependencies {
   clearStates(): void;
   unregisterSession(): void;
   unregisterTabNotifier(): void;
-  unregisterScrollbarObservers(): void;
+  unregisterToolbarObservers(): void;
   unregisterTabTitles(): void;
   unregisterReadAloud(): void;
   unregisterTabLookup(win?: Window): void;
@@ -45,7 +45,7 @@ export class SplitViewShutdown {
     this.deps.unregisterReaderContextMenu();
     this.deps.unregisterSession();
     this.deps.unregisterTabNotifier();
-    this.deps.unregisterScrollbarObservers();
+    this.deps.unregisterToolbarObservers();
     this.deps.unregisterTabTitles();
     this.deps.unregisterReadAloud();
     this.deps.unregisterTabLookup();

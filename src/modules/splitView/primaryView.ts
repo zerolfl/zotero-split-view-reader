@@ -10,7 +10,7 @@ export interface PrimaryViewMenuConfig {
 export interface PrimaryViewDependencies {
   getState(tabID: string): SplitTabState | null;
   stopSyncPolling(tabID: string): void;
-  updateScrollbarColors(tabID: string): void;
+  updateToolbar(tabID: string): void;
   initSyncState(tabID: string): void;
   startSyncPolling(tabID: string): void;
   updateSession(tabID: string): void;
@@ -56,7 +56,7 @@ export class SplitPrimaryView {
     this.deps.stopSyncPolling(tabID);
     state.primarySide = side;
     state.lastPrimaryScroll = null;
-    this.deps.updateScrollbarColors(tabID);
+    this.deps.updateToolbar(tabID);
     if (side) {
       this.deps.initSyncState(tabID);
       this.deps.startSyncPolling(tabID);

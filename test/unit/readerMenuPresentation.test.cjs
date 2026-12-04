@@ -8,24 +8,12 @@ const { ReaderMenuPresentation } = load(
 
 function setup() {
   const strings = [];
-  const state = { isCleaningUp: false, primarySide: "left" };
   const presentation = new ReaderMenuPresentation({
     getString: (key, options) => {
       strings.push([key, options]);
       return `${key}:${options?.args?.state || options?.args?.side || ""}`;
     },
     getAddonRef: () => "split-view",
-    getState: (tabID) => (tabID === "tab" ? state : null),
-    getPrimaryMenuConfig: (current, side) => ({
-      menuState: current.primarySide
-        ? current.primarySide === side
-          ? "current"
-          : "other"
-        : "none",
-      disabled: false,
-      isCurrentPrimary: current.primarySide === side,
-      targetPrimarySide: current.primarySide === side ? null : side,
-    }),
   });
   const attributes = new Map();
   const item = {
@@ -38,7 +26,7 @@ function setup() {
     setAttribute: (key, value) => attributes.set(key, value),
     removeAttribute: (key) => attributes.delete(key),
   };
-  return { attributes, item, presentation, state, strings };
+  return { attributes, item, presentation, strings };
 }
 
 test("localizes menu labels and builds addon icon URIs", () => {
@@ -67,34 +55,9 @@ test("localizes menu labels and builds addon icon URIs", () => {
   assert.equal(strings.length, 4);
 });
 
-test("styles menu icons and refreshes primary state from the live tab", () => {
+test("styles native menu icons", () => {
   const { attributes, item, presentation } = setup();
-
   presentation.setMenuItemIcon(item, "icon.svg");
-  const config = presentation.refreshPrimaryMenuItem(item, "tab", "left");
-
   assert.equal(item.classList.values[0], "menuitem-iconic");
-  assert.equal(
-    attributes.get("image"),
-    "chrome://split-view/content/icons/primary_window_24dp.svg",
-  );
-  assert.equal(
-    attributes.get("style"),
-    "-moz-context-properties: fill; fill: currentColor;",
-  );
-  assert.equal(attributes.get("label"), "splitview-set-primary:current");
-  assert.equal(attributes.has("disabled"), false);
-  assert.equal(config.targetPrimarySide, null);
-});
-
-test("ignores menu refresh after its tab enters cleanup", () => {
-  const { attributes, item, presentation, state } = setup();
-  state.isCleaningUp = true;
-
-  assert.equal(presentation.refreshPrimaryMenuItem(item, "tab", "right"), null);
-  assert.equal(
-    presentation.refreshPrimaryMenuItem(item, "missing", "right"),
-    null,
-  );
-  assert.equal(attributes.size, 0);
+  assert.equal(attributes.get("image"), "icon.svg");
 });

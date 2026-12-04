@@ -27,7 +27,6 @@ export interface PDFReplacementDependencies {
   setupCtrlKeyListener(tabID: string, browser: XULBrowserElement): void;
   setupZoomButtonListeners(tabID: string, browser: XULBrowserElement): void;
   stopSyncPolling(tabID: string): void;
-  updateScrollbarColors(tabID: string): void;
   bindAnnotations(state: SplitTabState): void;
   updateSession(tabID: string): void;
   renameTab(tabID: string): Promise<void>;
@@ -89,7 +88,6 @@ export class PDFReplacementService {
       state.isSamePDF = state.leftItemID === state.rightItemID;
       if (state.isSamePDF) this.deps.bindAnnotations(state);
 
-      this.deps.updateScrollbarColors(tabID);
       this.deps.updateSession(tabID);
       await this.deps.renameTab(tabID);
       if (hadPrimary) this.deps.scheduleSyncRestart(tabID, state);

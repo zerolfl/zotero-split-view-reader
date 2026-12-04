@@ -40,7 +40,6 @@ function setup({ samePDF = false, primarySide = "left" } = {}) {
     setupCtrlKeyListener: (...args) => events.push(["ctrl", ...args]),
     setupZoomButtonListeners: (...args) => events.push(["zoom", ...args]),
     stopSyncPolling: (id) => events.push(["stop-sync", id]),
-    updateScrollbarColors: (id) => events.push(["scrollbar", id]),
     updateContextPane: (...args) => events.push(["context", ...args]),
     bindAnnotations: () => events.push(["annotations"]),
     updateSession: (id) => events.push(["session", id]),

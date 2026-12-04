@@ -15,7 +15,6 @@ export interface SplitViewDelayedSetupDependencies {
   cacheViewerContainers(tabID: string): void;
   initSyncState(tabID: string): void;
   startSyncPolling(tabID: string): void;
-  updateScrollbar(tabID: string): void;
 }
 
 export class SplitViewDelayedSetup {
@@ -60,7 +59,6 @@ export class SplitViewDelayedSetup {
           this.deps.initSyncState(tabID);
           this.deps.startSyncPolling(tabID);
         }
-        this.deps.updateScrollbar(tabID);
       },
       500,
     );

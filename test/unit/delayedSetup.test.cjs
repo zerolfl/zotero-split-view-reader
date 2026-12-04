@@ -26,7 +26,6 @@ function setup(primarySide = "left") {
     cacheViewerContainers: (...args) => events.push(["cache", ...args]),
     initSyncState: (...args) => events.push(["sync-state", ...args]),
     startSyncPolling: (...args) => events.push(["sync-poll", ...args]),
-    updateScrollbar: (...args) => events.push(["scrollbar", ...args]),
   });
   const win = {};
   const left = { side: "left" };
@@ -73,7 +72,6 @@ test("schedules tracked setup and starts sync only for a primary side", () => {
       "cache",
       "sync-state",
       "sync-poll",
-      "scrollbar",
     ],
   );
   assert.deepEqual(fixture.events[2], ["ctrl", "tab-1", fixture.left]);
@@ -103,7 +101,6 @@ test("updates interactions without starting sync when no primary side exists", (
       "zoom",
       "zoom",
       "context",
-      "scrollbar",
     ],
   );
 });

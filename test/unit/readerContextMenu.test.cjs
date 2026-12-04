@@ -130,61 +130,14 @@ function setup() {
   };
 }
 
-test("reader context menu registers once and builds split actions", async () => {
+test("reader context menu registers once and leaves split menus untouched", async () => {
   const harness = setup();
   harness.service.register("plugin-id");
   harness.service.register("plugin-id");
   assert.equal(harness.registeredCount, 1);
   assert.deepEqual(harness.actions[0], ["register", "plugin-id"]);
 
-  const items = harness.buildMenu();
-  assert.deepEqual(
-    items.map(({ label }) => label),
-    [
-      "splitview-swap-pdf",
-      "splitview-separate-views",
-      "close",
-      "primary-current",
-      "splitview-open-another",
-      "splitview-sync-position",
-    ],
-  );
-  await items[0].onCommand();
-  items[1].onCommand();
-  items[2].onCommand();
-  items[3].onCommand();
-  await items[4].onCommand();
-  items[5].onCommand();
-  assert.deepEqual(harness.actions.slice(1), [
-    ["swap", "split"],
-    ["separate", "split", "left"],
-    ["close", "split", "left"],
-    ["primary", "split", null],
-    ["replace", "split", "left"],
-    ["sync", "split", "left"],
-  ]);
-});
-
-test("reader context menu decorates native items and activates the clicked side", () => {
-  const harness = setup();
-  harness.service.register("plugin-id");
-  harness.buildMenu();
-  const labels = ["close", "primary-current", "splitview-swap-pdf"];
-  const items = harness.createMenuItems(labels);
-  const popup = harness.createPopup(items);
-  harness.documentListeners.get("popupshowing")({ target: popup });
-
-  assert.equal(
-    items[0].attributes.get("image"),
-    "icon/do_not_splitscreen_vertical_24dp.svg",
-  );
-  assert.equal(items[0].attributes.has("type"), false);
-  assert.equal(items[0].attributes.has("checked"), false);
-  harness.menuListeners.get("popupshown")();
-  assert.deepEqual(harness.actions.slice(-2), [
-    ["activate", "split", "left"],
-    ["refresh", "split", "left"],
-  ]);
+  assert.deepEqual(harness.buildMenu(), []);
 });
 
 test("reader context menu handles ordinary tabs, unload and unregister", () => {

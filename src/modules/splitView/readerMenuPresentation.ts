@@ -1,14 +1,9 @@
 import type { PrimaryViewMenuConfig } from "./primaryView";
-import type { SplitSide, SplitTabState } from "./types";
+import type { SplitSide } from "./types";
 
 export interface ReaderMenuPresentationDependencies {
   getString(key: string, options?: { args?: Record<string, unknown> }): string;
   getAddonRef(): string;
-  getState(tabID: string): SplitTabState | null;
-  getPrimaryMenuConfig(
-    state: SplitTabState,
-    side: SplitSide | null,
-  ): PrimaryViewMenuConfig;
 }
 
 export class ReaderMenuPresentation {
@@ -48,28 +43,5 @@ export class ReaderMenuPresentation {
 
   getSetPrimaryMenuLabel(state: PrimaryViewMenuConfig["menuState"]): string {
     return this.getString("splitview-set-primary", { args: { state } });
-  }
-
-  refreshPrimaryMenuItem(
-    item: Element,
-    tabID: string,
-    side: SplitSide,
-  ): PrimaryViewMenuConfig | null {
-    const state = this.deps.getState(tabID);
-    if (!state || state.isCleaningUp) return null;
-
-    const config = this.deps.getPrimaryMenuConfig(state, side);
-    item.setAttribute("label", this.getSetPrimaryMenuLabel(config.menuState));
-    if (config.disabled) item.setAttribute("disabled", "true");
-    else item.removeAttribute("disabled");
-    this.setMenuItemIcon(
-      item,
-      this.getIconURI(
-        config.isCurrentPrimary
-          ? "primary_window_24dp.svg"
-          : "standby_24dp.svg",
-      ),
-    );
-    return config;
   }
 }

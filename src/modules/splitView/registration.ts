@@ -4,7 +4,7 @@ interface SplitViewRegistrationCallbacks {
   registerReaderContextMenu(): void;
   registerTabLookup(win: Window): void;
   clearLegacySyncPreference(): void;
-  registerScrollbarPreferences(prefix: string): void;
+  registerToolbarPreferences(prefix: string): void;
   registerTitlePreference(name: string): void;
   registerReadAloud(): void;
   registerCommandPalette(win: Window): void;
@@ -32,7 +32,7 @@ export class SplitViewRegistration {
 
   registerPreferences(prefix: string): void {
     this.callbacks.clearLegacySyncPreference();
-    this.callbacks.registerScrollbarPreferences(prefix);
+    this.callbacks.registerToolbarPreferences(prefix);
     this.callbacks.registerTitlePreference(`${prefix}.splitTabsTitle`);
     this.callbacks.registerReadAloud();
   }

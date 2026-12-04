@@ -84,9 +84,6 @@ function updatePrefsUI() {
   );
   syncCommandShortcut(doc);
   syncCommandPaletteFontSize(doc);
-
-  // Initialize color preview with current pref values
-  updateColorPreview(doc);
 }
 
 function bindPrefEvents() {
@@ -129,36 +126,19 @@ function bindPrefEvents() {
     },
   );
 
-  // RGB inputs: Primary scrollbar color
-  const rInput = doc.querySelector(
-    `#zotero-prefpane-${config.addonRef}-scrollbar-r`,
-  ) as HTMLInputElement | null;
-  const gInput = doc.querySelector(
-    `#zotero-prefpane-${config.addonRef}-scrollbar-g`,
-  ) as HTMLInputElement | null;
-  const bInput = doc.querySelector(
-    `#zotero-prefpane-${config.addonRef}-scrollbar-b`,
-  ) as HTMLInputElement | null;
-
-  const handleColorChange = (
-    input: HTMLInputElement | null,
-    prefKey: "primaryScrollbarR" | "primaryScrollbarG" | "primaryScrollbarB",
-  ) => {
-    if (!input) return;
-    input.addEventListener("change", () => {
-      let val = parseInt(input.value, 10);
-      if (isNaN(val)) val = 0;
-      // Clamp to 0-255
-      val = Math.max(0, Math.min(255, val));
-      input.value = String(val);
-      setPref(prefKey, val);
-      updateColorPreview(doc);
+  for (const axis of ["X", "Y"] as const) {
+    const input = doc.querySelector<HTMLInputElement>("#svr-offset-" + axis);
+    if (!input) continue;
+    const key = `toolbarOffset${axis}` as const;
+    input.value = String(getPref(key) || 0);
+    input.addEventListener("change", () =>
+      setPref(key, parseInt(input.value, 10) || 0),
+    );
+    doc.querySelector("#svr-offset-reset")?.addEventListener("click", () => {
+      input.value = "0";
+      setPref(key, 0);
     });
-  };
-
-  handleColorChange(rInput, "primaryScrollbarR");
-  handleColorChange(gInput, "primaryScrollbarG");
-  handleColorChange(bInput, "primaryScrollbarB");
+  }
 }
 
 function syncCommandShortcut(doc: Document) {
@@ -287,17 +267,4 @@ function bindCommandShortcutEvents(doc: Document) {
     setPref("commandPaletteShortcut", DEFAULT_COMMAND_SHORTCUT);
     syncCommandShortcut(doc);
   });
-}
-
-function updateColorPreview(doc: Document) {
-  const r = getPref("primaryScrollbarR") ?? 255;
-  const g = getPref("primaryScrollbarG") ?? 0;
-  const b = getPref("primaryScrollbarB") ?? 0;
-
-  const preview = doc.querySelector(
-    `#zotero-prefpane-${config.addonRef}-color-preview`,
-  ) as HTMLElement | null;
-  if (preview) {
-    preview.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
-  }
 }

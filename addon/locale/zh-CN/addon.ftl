@@ -54,3 +54,6 @@ splitview-select-second-pdf = 输入文字搜索，或按 Esc 退出
 splitview-select-reader-attachment = 输入文字搜索，或按 Esc 退出
 splitview-no-open-attachment = 未找到已打开的可读附件
 splitview-attachment-not-found = 未找到可在阅读器中打开的附件
+
+splitview-toolbar-left = 左侧视图
+splitview-toolbar-right = 右侧视图

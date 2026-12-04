@@ -12,6 +12,10 @@ export class SplitLayout {
     ratio: number,
   ): void {
     const left = Math.round(ratio * 1000);
+    (leftBrowser.parentElement as HTMLElement | null)?.style.setProperty(
+      "--split-position",
+      `${left / 10}%`,
+    );
     const right = Math.round((1 - ratio) * 1000);
     (leftBrowser as any).style.flex = `${left} 1 0`;
     (rightBrowser as any).style.flex = `${right} 1 0`;
@@ -102,6 +106,7 @@ export class SplitLayout {
       event.stopPropagation();
     };
     const onWindowMouseDown = (event: MouseEvent) => {
+      if ((event.target as Element)?.closest?.(".svr-split-toolbar")) return;
       if (dragging) return;
       const current = this.getState(tabID);
       if (!current) return;

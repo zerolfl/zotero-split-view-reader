@@ -25,7 +25,7 @@ import { SplitReadAloudCoordinator } from "./splitView/readAloudCoordinator";
 import { SplitTabTitleService } from "./splitView/tabTitles";
 import { SplitTabContextMenu } from "../platform/tabContextMenu";
 import { installCloseButton } from "../platform/readerToolbar";
-import { readerScrollbar } from "../platform/readerScrollbar";
+
 import { SplitReaderContextMenu } from "./splitView/readerContextMenu";
 import { SplitLibraryFlow } from "./splitView/libraryFlow";
 import { SplitLibrarySelection } from "./splitView/librarySelection";
@@ -52,7 +52,7 @@ import {
 } from "./splitView/attachmentReaderFlow";
 import { SplitTabNotifier } from "./splitView/tabNotifier";
 import { SplitPrimaryView } from "./splitView/primaryView";
-import { SplitScrollbar } from "./splitView/scrollbar";
+import { installSplitToolbar } from "./splitView/splitToolbar";
 import { ReaderMenuPresentation } from "./splitView/readerMenuPresentation";
 import { SplitReaderPopupMenu } from "./splitView/readerPopupMenu";
 import { SplitTabCleanup } from "./splitView/tabCleanup";
@@ -205,37 +205,15 @@ export class SplitViewFactory {
         ? getString(key as Parameters<typeof getString>[0], options as any)
         : getString(key as Parameters<typeof getString>[0]),
     getAddonRef: () => addon.data.config.addonRef,
-    getState: (id) => this.stateStore.get(id) ?? null,
-    getPrimaryMenuConfig: (state, side) =>
-      this.primaryView.getMenuConfig(state, side),
   });
   private static readerContextMenu = new SplitReaderContextMenu({
     isAlive: () => !!addon.data.alive,
     getState: (id) => this.stateStore.get(id) ?? null,
-    getReaderSide: (id, reader) =>
-      this.readAloudCoordinator.getReaderSide(id, reader as any),
-    getPrimaryMenuConfig: (state, side) =>
-      this.primaryView.getMenuConfig(state, side),
     getString: (key) => this.menuPresentation.getString(key),
-    getCloseMenuLabel: () => this.menuPresentation.getCloseViewMenuLabel(),
-    getSetPrimaryMenuLabel: (menuState) =>
-      this.menuPresentation.getSetPrimaryMenuLabel(menuState),
     getIconURI: (name) => this.menuPresentation.getIconURI(name),
     setMenuItemIcon: (item, uri) =>
       this.menuPresentation.setMenuItemIcon(item, uri),
-    swapPDFs: (id) => this.pdfSwap.swap(id),
-    separateViews: (id, side) => void this.lifecycle.separate(id, side),
     handleSplitView: (reader) => void this.readerEntryFlow.open(reader),
-    revertToSingleReader: (id, side) =>
-      void this.lifecycle.revertToSingleReader(id, side),
-    setPrimarySide: (id, side) => this.primaryView.setSide(id, side),
-    selectAndLoadPDF: (id, side) => this.pdfReplacement.selectAndLoad(id, side),
-    syncPositionAndScale: (id, side) =>
-      this.sync.syncPositionAndScale(id, side),
-    activateSide: (id, side, win) =>
-      this.interactions.activateSide(id, side, win),
-    refreshPrimaryMenuItem: (item, id, side) =>
-      this.menuPresentation.refreshPrimaryMenuItem(item, id, side),
   });
   private static session = new SplitSession(
     (id, data) => this.sessionRestore.restore(id, data),
@@ -284,33 +262,17 @@ export class SplitViewFactory {
     sync: this.sync,
     trackEventListener: (...args) =>
       this.resourceTracker.trackEventListener(...args),
-    updateScrollbarColors: (tabID) => this.splitScrollbar.update(tabID),
+    updateToolbar: (tabID) => this.stateStore.get(tabID)?.updateToolbar?.(),
   });
   private static primaryView = new SplitPrimaryView({
     getState: (tabID) => this.stateStore.get(tabID) || null,
     stopSyncPolling: (tabID) => this.sync.stopSyncPolling(tabID),
-    updateScrollbarColors: (tabID) => this.splitScrollbar.update(tabID),
+    updateToolbar: (tabID) => this.stateStore.get(tabID)?.updateToolbar?.(),
     initSyncState: (tabID) => this.sync.initSyncState(tabID),
     startSyncPolling: (tabID) => this.sync.startSyncPolling(tabID),
     updateSession: (tabID) => this.session.writeTab(tabID),
   });
-  private static splitScrollbar = new SplitScrollbar({
-    getState: (tabID) => this.stateStore.get(tabID) || null,
-    getTabIDs: () => this.stateStore.keys(),
-    getEffectivePrimarySide: (state) =>
-      this.primaryView.getEffectiveSide(state),
-    getColor: () => ({
-      red: getPref("primaryScrollbarR") ?? 255,
-      green: getPref("primaryScrollbarG") ?? 0,
-      blue: getPref("primaryScrollbarB") ?? 0,
-    }),
-    setPrimaryColor: (browser, color) =>
-      readerScrollbar.setPrimaryColor(browser, color),
-    registerObserver: (name, callback) =>
-      Zotero.Prefs.registerObserver(name, callback, true),
-    unregisterObserver: (id) => Zotero.Prefs.unregisterObserver(id),
-    debug: (message) => Zotero.debug(message),
-  });
+  private static toolbarObservers: symbol[] = [];
   private static delayedSetup = new SplitViewDelayedSetup({
     getState: (tabID) => this.stateStore.get(tabID),
     trackTimeout: (...args) => this.resourceTracker.trackTimeout(...args),
@@ -327,7 +289,6 @@ export class SplitViewFactory {
     cacheViewerContainers: (tabID) => this.sync.cacheViewerContainers(tabID),
     initSyncState: (tabID) => this.sync.initSyncState(tabID),
     startSyncPolling: (tabID) => this.sync.startSyncPolling(tabID),
-    updateScrollbar: (tabID) => this.splitScrollbar.update(tabID),
   });
   private static readerHost = new SplitReaderHost();
   private static readerToolbar = new SplitReaderToolbar({
@@ -371,7 +332,6 @@ export class SplitViewFactory {
         this.readerToolbar.installCloseButton(tabID, browser, side);
         if (side === "left") splitContextPane.hideReaderSidenav(browser);
         else splitContextPane.injectReaderHandler(browser);
-        this.splitScrollbar.update(tabID);
       },
     },
   );
@@ -379,6 +339,17 @@ export class SplitViewFactory {
     getDefaultPrimarySide: () => this.primaryView.getDefaultSide(),
     setState: (tabID, state) => this.stateStore.set(tabID, state),
     setupShell: (tabID, state, shell, win) => {
+      installSplitToolbar(shell.mainHbox, state, this.menuPresentation, {
+        swap: () => void this.pdfSwap.swap(tabID),
+        separate: () => void this.lifecycle.separate(tabID, state.activeSide),
+        primary: (side) =>
+          this.primaryView.setSide(
+            tabID,
+            this.primaryView.getMenuConfig(state, side).targetPrimarySide,
+          ),
+        change: (side) => void this.pdfReplacement.selectAndLoad(tabID, side),
+        match: (side) => this.sync.syncPositionAndScale(tabID, side),
+      });
       this.layout.setupResizerDrag(
         tabID,
         shell.resizer,
@@ -436,34 +407,6 @@ export class SplitViewFactory {
   private static readerPopupMenu = new SplitReaderPopupMenu({
     isBrowserAlive: (browser) => readerRuntime.isBrowserAlive(browser),
     getMainWindow: () => Zotero.getMainWindow(),
-    getStates: () => this.stateStore.entries(),
-    getState: (tabID) => this.stateStore.get(tabID) || null,
-    getString: (key, options) => this.menuPresentation.getString(key, options),
-    getIconURI: (name) => this.menuPresentation.getIconURI(name),
-    setMenuItemIcon: (item, uri) =>
-      this.menuPresentation.setMenuItemIcon(item, uri),
-    getCloseViewMenuLabel: () => this.menuPresentation.getCloseViewMenuLabel(),
-    getOpenAnotherPDFMenuLabel: () =>
-      this.menuPresentation.getOpenAnotherPDFMenuLabel(),
-    getSyncPositionMenuLabel: (side) =>
-      this.menuPresentation.getSyncPositionMenuLabel(side),
-    getSetPrimaryMenuLabel: (state) =>
-      this.menuPresentation.getSetPrimaryMenuLabel(state),
-    getPrimaryMenuConfig: (state, side) =>
-      this.primaryView.getMenuConfig(state, side),
-    swapPDFs: (tabID) => this.pdfSwap.swap(tabID),
-    separateViews: (tabID, side) => void this.lifecycle.separate(tabID, side),
-    closeSide: (tabID, side) =>
-      void this.lifecycle.revertToSingleReader(tabID, side),
-    setPrimarySide: (tabID, side) => this.primaryView.setSide(tabID, side),
-    selectAndLoadPDF: (tabID, side) =>
-      this.pdfReplacement.selectAndLoad(tabID, side),
-    syncPositionAndScale: (tabID, side) =>
-      this.sync.syncPositionAndScale(tabID, side),
-    activateSide: (tabID, side, win) =>
-      this.interactions.activateSide(tabID, side, win),
-    refreshPrimaryMenuItem: (item, tabID, side) =>
-      this.menuPresentation.refreshPrimaryMenuItem(item, tabID, side),
     schedule: (callback) => setTimeout(callback),
   });
   private static pdfSwap = new PDFSwapService({
@@ -482,7 +425,6 @@ export class SplitViewFactory {
     setupZoomButtonListeners: (tabID, browser) =>
       this.sync.setupZoomButtonListeners(tabID, browser),
     stopSyncPolling: (tabID) => this.sync.stopSyncPolling(tabID),
-    updateScrollbarColors: (tabID) => this.splitScrollbar.update(tabID),
     updateContextPane: (tabID, win, itemID) =>
       splitContextPane.updateItem(tabID, win, itemID),
     bindAnnotations: (state) => bindSplitAnnotations(state),
@@ -509,7 +451,6 @@ export class SplitViewFactory {
     setupZoomButtonListeners: (tabID, browser) =>
       this.sync.setupZoomButtonListeners(tabID, browser),
     stopSyncPolling: (tabID) => this.sync.stopSyncPolling(tabID),
-    updateScrollbarColors: (tabID) => this.splitScrollbar.update(tabID),
     bindAnnotations: (state) => bindSplitAnnotations(state),
     updateSession: (tabID) => this.session.writeTab(tabID),
     renameTab: (tabID) => this.tabTitles.renameTab(tabID),
@@ -535,7 +476,7 @@ export class SplitViewFactory {
         state.rightBrowser,
         ratio,
       ),
-    updateScrollbarColors: (tabID) => this.splitScrollbar.update(tabID),
+    updateToolbar: (tabID) => this.stateStore.get(tabID)?.updateToolbar?.(),
     writeSession: (tabID) => this.session.writeTab(tabID),
     debug: (message) => Zotero.debug(message),
   });
@@ -615,8 +556,10 @@ export class SplitViewFactory {
     clearStates: () => this.stateStore.clear(),
     unregisterSession: () => this.session.unregister(),
     unregisterTabNotifier: () => this.tabNotifier.unregister(),
-    unregisterScrollbarObservers: () =>
-      this.splitScrollbar.unregisterObservers(),
+    unregisterToolbarObservers: () =>
+      this.toolbarObservers
+        .splice(0)
+        .forEach((id) => Zotero.Prefs.unregisterObserver(id)),
     unregisterTabTitles: () => this.tabTitles.unregister(),
     unregisterReadAloud: () => this.readAloud.unregister(),
     unregisterTabLookup: (win) => {
@@ -642,8 +585,19 @@ export class SplitViewFactory {
       this.tabContextMenu.register(win);
     },
     clearLegacySyncPreference: () => clearPref("syncEnabled"),
-    registerScrollbarPreferences: (prefix) =>
-      this.splitScrollbar.registerObservers(prefix),
+    registerToolbarPreferences: (prefix) => {
+      for (const key of ["toolbarOffsetX", "toolbarOffsetY"])
+        this.toolbarObservers.push(
+          Zotero.Prefs.registerObserver(
+            prefix + "." + key,
+            () => {
+              for (const [, state] of this.stateStore.entries())
+                state.updateToolbar?.();
+            },
+            true,
+          ),
+        );
+    },
     registerTitlePreference: (name) =>
       this.tabTitles.registerPreferenceObserver(name),
     registerReadAloud: () => this.readAloud.register(),

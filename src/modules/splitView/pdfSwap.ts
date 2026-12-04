@@ -26,7 +26,6 @@ export interface PDFSwapDependencies {
   setupCtrlKeyListener(tabID: string, browser: XULBrowserElement): void;
   setupZoomButtonListeners(tabID: string, browser: XULBrowserElement): void;
   stopSyncPolling(tabID: string): void;
-  updateScrollbarColors(tabID: string): void;
   updateContextPane(tabID: string, win: Window, itemID: number): void;
   bindAnnotations(state: SplitTabState): void;
   updateSession(tabID: string): void;
@@ -97,7 +96,6 @@ export class PDFSwapService {
       this.deps.setupCtrlKeyListener(tabID, rightBrowser);
       this.deps.setupZoomButtonListeners(tabID, leftBrowser);
       this.deps.setupZoomButtonListeners(tabID, rightBrowser);
-      this.deps.updateScrollbarColors(tabID);
 
       const activeParentItemID =
         state.activeSide === "left"

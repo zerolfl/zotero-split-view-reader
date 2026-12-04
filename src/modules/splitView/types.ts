@@ -54,6 +54,7 @@ export interface SplitTabState {
   scrollSyncRAFPending: boolean;
   lastScrollSyncTime: number;
   resizeTimerId: number | null;
+  updateToolbar?: () => void;
   dragOverlay?: HTMLElement | null;
 }
 

@@ -11,9 +11,8 @@ declare namespace _ZoteroTypes {
       "commandPaletteShortcut": string;
       "commandPaletteFontSize": number;
       "splitTabsTitle": string;
-      "primaryScrollbarR": number;
-      "primaryScrollbarG": number;
-      "primaryScrollbarB": number;
+      "toolbarOffsetX": number;
+      "toolbarOffsetY": number;
     };
   }
 }

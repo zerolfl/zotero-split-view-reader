@@ -261,24 +261,43 @@ describe("split reader integration", function () {
     }
   });
 
-  it("applies the primary scrollbar color only to the selected reader", async function () {
+  it("switches and clears primary using the split toolbar", async function () {
     const state = await open(false);
-    const getScrollbarStyle = (browser: XULBrowserElement) => {
-      const reader = readerRuntime.getInternalReaderFromBrowser(browser);
-      const win = reader._primaryView._iframe.contentWindow;
-      const document = (win as any).wrappedJSObject?.document || win.document;
-      return document.getElementById("split-view-scrollbar-style");
-    };
-
-    await waitFor(() => !!getScrollbarStyle(state.leftBrowser));
-    assert.isNull(getScrollbarStyle(state.rightBrowser));
-    setPrimarySide(state.tabID, "right");
-    assert.isNull(getScrollbarStyle(state.leftBrowser));
-    await waitFor(() => !!getScrollbarStyle(state.rightBrowser));
-    assert.ok(getScrollbarStyle(state.rightBrowser));
-    setPrimarySide(state.tabID, null);
-    assert.isNull(getScrollbarStyle(state.leftBrowser));
-    assert.isNull(getScrollbarStyle(state.rightBrowser));
+    const buttons = state.container.querySelectorAll<HTMLButtonElement>(
+      ".svr-split-toolbar button[aria-pressed]",
+    );
+    assert.lengthOf(buttons, 2);
+    const bar = state.container.querySelector(".svr-split-toolbar");
+    const rect = bar.getBoundingClientRect();
+    const divider = state.container
+      .querySelector(".split-view-resizer")
+      .getBoundingClientRect();
+    assert.closeTo(rect.width, 40, 1);
+    assert.closeTo(
+      rect.left + rect.width / 2,
+      divider.left + divider.width / 2,
+      1,
+    );
+    assert.closeTo(
+      rect.top + rect.height / 2,
+      divider.top + divider.height / 2,
+      1,
+    );
+    buttons[1].dispatchEvent(
+      new state.ownerWindow.MouseEvent("mousedown", {
+        bubbles: true,
+        clientX: divider.left,
+        clientY: rect.top + rect.height / 2,
+      }),
+    );
+    assert.notOk(state.dragOverlay);
+    buttons[1].click();
+    assert.equal(state.primarySide, "right");
+    assert.equal(buttons[0].getAttribute("aria-pressed"), "false");
+    assert.equal(buttons[1].getAttribute("aria-pressed"), "true");
+    buttons[1].click();
+    assert.isNull(state.primarySide);
+    assert.equal(buttons[1].getAttribute("aria-pressed"), "false");
   });
 
   it("updates supported reader voice settings and tolerates missing controls", async function () {

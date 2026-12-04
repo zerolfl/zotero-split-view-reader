@@ -91,6 +91,7 @@ export class SplitReaderTabAdapter {
       flex: "1 1 100%",
       width: "100%",
       height: "100%",
+      position: "relative",
       minWidth: "0",
       overflow: "hidden",
       boxSizing: "border-box",

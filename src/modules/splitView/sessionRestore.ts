@@ -9,7 +9,7 @@ export interface SplitSessionRestoreDependencies {
   restoreSavedSplit(reader: any, savedData: any): Promise<void>;
   getState(tabID: string): SplitTabState | null;
   updateBrowserFlex(state: SplitTabState, ratio: number): void;
-  updateScrollbarColors(tabID: string): void;
+  updateToolbar(tabID: string): void;
   writeSession(tabID: string): void;
   debug(message: string): void;
 }
@@ -90,7 +90,7 @@ export class SplitSessionRestore {
       state.primarySide = restoredPrimarySide;
     }
 
-    this.deps.updateScrollbarColors(tabID);
+    this.deps.updateToolbar(tabID);
     if (activeSide === "left" || activeSide === "right") {
       state.activeSide = activeSide;
     }

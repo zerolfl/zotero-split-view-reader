@@ -44,7 +44,7 @@ function setup({
     },
     getState: () => state,
     updateBrowserFlex: (...args) => events.push(["flex", ...args]),
-    updateScrollbarColors: (id) => events.push(["scrollbar", id]),
+    updateToolbar: (id) => events.push(["toolbar", id]),
     writeSession: (id) => events.push(["session", id]),
     debug: (message) => events.push(["debug", message]),
   });
@@ -107,7 +107,7 @@ test("restores different PDFs and migrates the legacy disabled-sync flag", async
   assert.equal(fixture.state.activeSide, "left");
   assert.deepEqual(
     fixture.events.slice(2).map(([name]) => name),
-    ["scrollbar", "session", "debug"],
+    ["toolbar", "session", "debug"],
   );
 });
 

@@ -143,7 +143,7 @@ test("renders nested reader menu groups and opens at converted screen coordinate
   assert.equal(fixture.popupset.children.length, 0);
 });
 
-test("adds side-specific split commands and activates the pane on popup shown", () => {
+test("leaves split popup commands to the reader", () => {
   const fixture = setup({ split: true });
   fixture.service.open(fixture.browser, fixture.popupset, {
     x: 0,
@@ -153,33 +153,7 @@ test("adds side-specific split commands and activates the pane on popup shown", 
   const popup = fixture.popupset.children[0];
   const menuItems = popup.children.filter((item) => item.name === "menuitem");
 
-  assert.equal(menuItems.length, 6);
-  assert.equal(menuItems[0].attributes.label, "splitview-swap-pdf:");
-  assert.equal(menuItems[3].attributes.label, "primary-current");
-  assert.equal(menuItems[5].attributes.label, "sync-left");
-  for (const item of menuItems) item.dispatch("command");
-  popup.dispatch("popupshown");
-  fixture.windowTimers[0]();
-
-  assert.deepEqual(
-    fixture.events.map(([name]) => name),
-    [
-      "swap",
-      "separate",
-      "close",
-      "primary",
-      "replace",
-      "sync",
-      "activate",
-      "refresh",
-    ],
-  );
-  assert.deepEqual(fixture.events.at(-1), [
-    "refresh",
-    "split-tab",
-    "left",
-    "primary-current",
-  ]);
+  assert.equal(menuItems.length, 0);
 });
 
 test("uses the browser-relative fallback when screen conversion is unavailable", () => {

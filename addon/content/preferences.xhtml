@@ -18,15 +18,11 @@
     "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 1em;
     letter-spacing: 0.02em; } .svr-shortcut-value[data-recording="true"] {
     color: var(--color-accent, #1769c2); } .svr-shortcut-button { margin-left:
-    6px; } .svr-color-row { margin-top: 0; } .svr-color-label { margin-right:
-    10px; } .svr-color-channel { margin-right: 4px; } .svr-color-input { width:
-    60px; margin-right: 8px; } .svr-color-preview { width: 20px; height: 20px;
-    margin-left: 4px; border: 1px solid var(--fill-quaternary, #ccc);
-    border-radius: 5px; } .svr-section-about { --svr-section-background:
-    transparent; -moz-appearance: none; appearance: none; margin-top: 8px;
-    padding: 0; border: 0; background: transparent; box-shadow: none; }
-    .svr-section-about .svr-section-heading { margin: 0 0 6px; padding: 0 0 8px;
-    border: 0; border-radius: 0; background: transparent; }
+    6px; } .svr-section-about { --svr-section-background: transparent;
+    -moz-appearance: none; appearance: none; margin-top: 8px; padding: 0;
+    border: 0; background: transparent; box-shadow: none; } .svr-section-about
+    .svr-section-heading { margin: 0 0 6px; padding: 0 0 8px; border: 0;
+    border-radius: 0; background: transparent; }
   </html:style>
 </linkset>
 <groupbox
@@ -150,46 +146,25 @@
     data-l10n-id="pref-command-palette-font-size-desc"
     class="svr-setting-desc"
   />
-  <hbox align="center" class="svr-setting-row svr-color-row">
-    <html:label
-      data-l10n-id="pref-scrollbar-color"
-      class="svr-color-label"
-    ></html:label>
-    <html:span class="svr-color-channel">R</html:span>
-    <html:input
+  <hbox align="center"
+    ><html:label
+      for="svr-offset-X"
+      data-l10n-id="pref-toolbar-offset-x" /><html:input
+      id="svr-offset-X"
       type="number"
-      id="zotero-prefpane-__addonRef__-scrollbar-r"
-      min="0"
-      max="255"
-      preference="primaryScrollbarR"
-      class="svr-color-input"
-    />
-    <html:span class="svr-color-channel">G</html:span>
-    <html:input
+      preference="toolbarOffsetX"
+  /></hbox>
+  <hbox align="center"
+    ><html:label
+      for="svr-offset-Y"
+      data-l10n-id="pref-toolbar-offset-y" /><html:input
+      id="svr-offset-Y"
       type="number"
-      id="zotero-prefpane-__addonRef__-scrollbar-g"
-      min="0"
-      max="255"
-      preference="primaryScrollbarG"
-      class="svr-color-input"
-    />
-    <html:span class="svr-color-channel">B</html:span>
-    <html:input
-      type="number"
-      id="zotero-prefpane-__addonRef__-scrollbar-b"
-      min="0"
-      max="255"
-      preference="primaryScrollbarB"
-      class="svr-color-input"
-    />
-    <html:div
-      id="zotero-prefpane-__addonRef__-color-preview"
-      class="svr-color-preview"
-    />
-  </hbox>
-  <description
-    data-l10n-id="pref-scrollbar-color-desc"
-    class="svr-setting-desc"
+      preference="toolbarOffsetY"
+  /></hbox>
+  <html:button
+    id="svr-offset-reset"
+    data-l10n-id="pref-command-shortcut-reset"
   />
 </groupbox>
 
