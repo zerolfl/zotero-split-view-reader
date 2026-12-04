@@ -136,6 +136,55 @@ describe("split reader integration", function () {
     factory.primaryView.setSide(tabID, side);
   }
 
+  it("reuses either PDF's split tab from both palette commands and native opening", async function () {
+    const state = await open(false);
+    const win = Zotero.getMainWindow();
+    const tabs = win.Zotero_Tabs as any;
+    const library = tabs._tabs.find((tab: any) => tab.type === "library");
+    assert.ok(library);
+    const tabIDs = tabs._tabs.map((tab: any) => tab.id);
+    const browsers = [state.leftBrowser, state.rightBrowser];
+    const selector = factory.attachmentSelector;
+    const select = selector.select;
+    factory.tabHooks.register(win);
+    try {
+      for (const item of [left, right]) {
+        let selections = 0;
+        selector.select = async () => {
+          selections++;
+          return item;
+        };
+        for (const flow of [
+          factory.attachmentReaderFlow,
+          factory.libraryFlow,
+        ]) {
+          tabs.select(library.id);
+          selections = 0;
+          await flow.open();
+          assert.equal(selections, 1);
+          assert.equal(tabs.selectedID, state.tabID);
+          assert.deepEqual(
+            tabs._tabs.map((tab: any) => tab.id),
+            tabIDs,
+          );
+          assert.strictEqual(factory.stateStore.get(state.tabID), state);
+          assert.strictEqual(state.leftBrowser, browsers[0]);
+          assert.strictEqual(state.rightBrowser, browsers[1]);
+        }
+        tabs.select(library.id);
+        await Zotero.Reader.open(item.id);
+        assert.equal(tabs.selectedID, state.tabID);
+        assert.deepEqual(
+          tabs._tabs.map((tab: any) => tab.id),
+          tabIDs,
+        );
+      }
+    } finally {
+      selector.select = select;
+      factory.tabHooks.unregister(win);
+    }
+  });
+
   it("keeps the active split readers when another window unloads", async function () {
     const state = await open(false);
     const tabs = Zotero.getMainWindow().Zotero_Tabs;

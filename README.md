@@ -33,8 +33,8 @@
 
 Press the configured shortcut (default: `Shift + P`) to open the plugin command palette:
 
-- **Open in Zotero Reader** opens one PDF in a regular Zotero Reader tab.
-- **Open in Split View** starts the split-view flow for two PDFs.
+- **Open in Zotero Reader** opens one PDF, reusing its existing reader or split-view tab.
+- **Open in Split View** starts the split-view flow, or activates an existing split containing the selected PDF.
 
 Change the shortcut in `Edit` → `Settings` → `Split-View Reader` → `Command shortcut`.
 

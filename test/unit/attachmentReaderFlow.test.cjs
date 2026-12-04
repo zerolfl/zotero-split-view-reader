@@ -37,15 +37,3 @@ test("does nothing when attachment selection is cancelled", async () => {
 
   assert.equal(opened, false);
 });
-
-test("reuses a normal reader tab and duplicates a split-only attachment", () => {
-  const { findExistingReaderTabID, needsSeparateReaderTab } = load(
-    "src/modules/splitView/attachmentReaderFlow.ts",
-  );
-  const splitOnly = [{ id: "split", data: { itemID: 42, rightItemID: 43 } }];
-  const splitAndReader = [...splitOnly, { id: "reader", data: { itemID: 42 } }];
-
-  assert.equal(findExistingReaderTabID(42, splitAndReader), "reader");
-  assert.equal(needsSeparateReaderTab(42, splitOnly), true);
-  assert.equal(needsSeparateReaderTab(42, splitAndReader), false);
-});

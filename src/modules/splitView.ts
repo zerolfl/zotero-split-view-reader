@@ -44,11 +44,7 @@ import { SplitTabResourceTracker } from "./splitView/resourceTracker";
 import { SplitTabStateStore } from "./splitView/stateStore";
 import { SplitViewContextPane } from "./splitView/contextPane";
 import { SplitReaderEntryFlow } from "./splitView/readerEntryFlow";
-import {
-  AttachmentReaderFlow,
-  findExistingReaderTabID,
-  needsSeparateReaderTab,
-} from "./splitView/attachmentReaderFlow";
+import { AttachmentReaderFlow } from "./splitView/attachmentReaderFlow";
 import { SplitTabNotifier } from "./splitView/tabNotifier";
 import { SplitPrimaryView } from "./splitView/primaryView";
 import { installSplitToolbar } from "./splitView/splitToolbar";
@@ -535,22 +531,7 @@ export class SplitViewFactory {
         getString("splitview-select-reader-attachment"),
         "reader",
       ),
-    openReader: (itemID) => {
-      const tabService = tabsForWindowIfAvailable(Zotero.getMainWindow());
-      const tabs = tabService?.list() || [];
-      const existingReaderTabID = findExistingReaderTabID(itemID, tabs);
-      if (existingReaderTabID) {
-        tabService?.select(existingReaderTabID);
-        return Promise.resolve();
-      }
-      return readerApi.open(
-        itemID,
-        undefined,
-        needsSeparateReaderTab(itemID, tabs)
-          ? { allowDuplicate: true }
-          : undefined,
-      );
-    },
+    openReader: (itemID) => readerApi.open(itemID),
   });
   private static shutdown = new SplitViewShutdown({
     disposeAttachmentSelector: () => this.attachmentSelector.dispose(),
