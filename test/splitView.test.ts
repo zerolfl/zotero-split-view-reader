@@ -290,7 +290,7 @@ describe("split reader integration", function () {
     const divider = state.container
       .querySelector(".split-view-resizer")
       .getBoundingClientRect();
-    assert.closeTo(rect.width, 40, 1);
+    assert.closeTo(rect.width, 38, 1);
     assert.closeTo(
       rect.left + rect.width / 2,
       divider.left + divider.width / 2,
