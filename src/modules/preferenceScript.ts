@@ -129,7 +129,7 @@ function bindPrefEvents() {
   for (const axis of ["X", "Y"] as const) {
     const input = doc.querySelector<HTMLInputElement>("#svr-offset-" + axis);
     if (!input) continue;
-    const key = `toolbarOffset${axis}` as const;
+    const key = `toolbarOffset${axis}Percent` as const;
     input.value = String(getPref(key) || 0);
     input.addEventListener("change", () =>
       setPref(key, parseInt(input.value, 10) || 0),

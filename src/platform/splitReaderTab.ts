@@ -88,6 +88,7 @@ export class SplitReaderTabAdapter {
     Object.assign((mainHbox as any).style, {
       display: "flex",
       flexDirection: "row",
+      containerType: "size",
       flex: "1 1 100%",
       width: "100%",
       height: "100%",

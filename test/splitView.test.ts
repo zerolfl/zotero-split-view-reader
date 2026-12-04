@@ -304,9 +304,25 @@ describe("split reader integration", function () {
     const state = await open(false);
     const bar = state.container.querySelector(".svr-split-toolbar");
     const host = bar.parentElement;
-    const initial = bar.getBoundingClientRect();
-    const x = getPref("toolbarOffsetX");
-    const y = getPref("toolbarOffsetY");
+    const hostStyle = host.style.cssText;
+    const divider = host.querySelector(".split-view-resizer");
+    function assertOffset(percent: number) {
+      const bounds = host.getBoundingClientRect();
+      const anchor = divider.getBoundingClientRect();
+      const rect = bar.getBoundingClientRect();
+      assert.closeTo(
+        rect.left + rect.width / 2,
+        anchor.left + anchor.width / 2 + (bounds.width * percent) / 100,
+        1,
+      );
+      assert.closeTo(
+        rect.top + rect.height / 2,
+        bounds.top + bounds.height * (0.5 - percent / 100),
+        1,
+      );
+    }
+    const x = getPref("toolbarOffsetXPercent");
+    const y = getPref("toolbarOffsetYPercent");
     const addon = Zotero[config.addonInstance];
     const previousPrefs = addon.data.prefs;
     const doc = window.document.implementation.createHTMLDocument();
@@ -335,27 +351,29 @@ describe("split reader integration", function () {
         input.value = "24";
         input.dispatchEvent(new window.Event("change"));
       }
-      await waitFor(
-        () => bar.getBoundingClientRect().left > initial.left + 20,
-        "toolbar preference update",
-      );
-      const moved = bar.getBoundingClientRect();
-      assert.closeTo(moved.left - initial.left, 24, 1);
-      assert.closeTo(moved.top - initial.top, -24, 1);
+      assertOffset(24);
+      const original = host.getBoundingClientRect();
+      host.style.flex = "none";
+      host.style.width = original.width * 0.8 + "px";
+      host.style.height = original.height * 0.8 + "px";
+      const resized = host.getBoundingClientRect();
+      assert.isBelow(resized.width, original.width - 1);
+      assert.isBelow(resized.height, original.height - 1);
+      assertOffset(24);
 
       reset.click();
       assert.deepEqual(
         inputs.map((input) => input.value),
         ["0", "0"],
       );
-      assert.equal(getPref("toolbarOffsetX"), 0);
-      assert.equal(getPref("toolbarOffsetY"), 0);
-      assert.closeTo(bar.getBoundingClientRect().top, initial.top, 1);
+      assert.equal(getPref("toolbarOffsetXPercent"), 0);
+      assert.equal(getPref("toolbarOffsetYPercent"), 0);
+      assertOffset(0);
       assert.equal(Zotero.Prefs.get(legacyKey, true), 123);
 
       for (const offset of [-1000000, 1000000]) {
-        setPref("toolbarOffsetX", offset);
-        setPref("toolbarOffsetY", offset);
+        setPref("toolbarOffsetXPercent", offset);
+        setPref("toolbarOffsetYPercent", offset);
         const rect = bar.getBoundingClientRect();
         const bounds = host.getBoundingClientRect();
         assert.isAtLeast(rect.left, bounds.left - 1);
@@ -364,11 +382,12 @@ describe("split reader integration", function () {
         assert.isAtMost(rect.bottom, bounds.bottom + 1);
       }
     } finally {
+      host.style.cssText = hostStyle;
       addon.data.prefs = previousPrefs;
       if (legacyValue === undefined) Zotero.Prefs.clear(legacyKey, true);
       else Zotero.Prefs.set(legacyKey, legacyValue, true);
-      setPref("toolbarOffsetX", x);
-      setPref("toolbarOffsetY", y);
+      setPref("toolbarOffsetXPercent", x);
+      setPref("toolbarOffsetYPercent", y);
       for (const id of factory.toolbarObservers.splice(observerCount))
         Zotero.Prefs.unregisterObserver(id);
     }

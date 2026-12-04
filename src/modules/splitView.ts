@@ -587,7 +587,7 @@ export class SplitViewFactory {
     },
     clearLegacySyncPreference: () => clearPref("syncEnabled"),
     registerToolbarPreferences: (prefix) => {
-      for (const key of ["toolbarOffsetX", "toolbarOffsetY"])
+      for (const key of ["toolbarOffsetXPercent", "toolbarOffsetYPercent"])
         this.toolbarObservers.push(
           Zotero.Prefs.registerObserver(
             prefix + "." + key,
