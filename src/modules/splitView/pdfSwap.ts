@@ -40,9 +40,11 @@ export class PDFSwapService {
 
   async swap(tabID: string): Promise<void> {
     const state = this.deps.getState(tabID);
-    if (!state || state.isCleaningUp) return;
+    if (!state || state.isCleaningUp || state.isSwapping) return;
 
+    state.isSwapping = true;
     try {
+      state.updateToolbar?.();
       const leftViewState =
         this.capture(state.leftBrowser) || state.leftViewState;
       const rightViewState =
@@ -110,6 +112,9 @@ export class PDFSwapService {
       this.deps.showSwapped();
     } catch (error) {
       this.deps.debug(`Split view: Error swapping PDFs: ${error}`);
+    } finally {
+      state.isSwapping = false;
+      state.updateToolbar?.();
     }
   }
 

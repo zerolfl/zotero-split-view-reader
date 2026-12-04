@@ -339,17 +339,6 @@ export class SplitViewFactory {
     getDefaultPrimarySide: () => this.primaryView.getDefaultSide(),
     setState: (tabID, state) => this.stateStore.set(tabID, state),
     setupShell: (tabID, state, shell, win) => {
-      installSplitToolbar(shell.mainHbox, state, this.menuPresentation, {
-        swap: () => void this.pdfSwap.swap(tabID),
-        separate: () => void this.lifecycle.separate(tabID, state.activeSide),
-        primary: (side) =>
-          this.primaryView.setSide(
-            tabID,
-            this.primaryView.getMenuConfig(state, side).targetPrimarySide,
-          ),
-        change: (side) => void this.pdfReplacement.selectAndLoad(tabID, side),
-        match: (side) => this.sync.syncPositionAndScale(tabID, side),
-      });
       this.layout.setupResizerDrag(
         tabID,
         shell.resizer,
@@ -366,6 +355,18 @@ export class SplitViewFactory {
       this.tabNotifier.ensureRegistered();
       this.splitContextPane.setupForCreatedTab(tabID, win);
     },
+    setupToolbar: (tabID, state, shell) =>
+      installSplitToolbar(shell.mainHbox, state, this.menuPresentation, {
+        swap: () => void this.pdfSwap.swap(tabID),
+        separate: () => void this.lifecycle.separate(tabID, state.activeSide),
+        primary: (side) =>
+          this.primaryView.setSide(
+            tabID,
+            this.primaryView.getMenuConfig(state, side).targetPrimarySide,
+          ),
+        change: (side) => void this.pdfReplacement.selectAndLoad(tabID, side),
+        match: (side) => this.sync.syncPositionAndScale(tabID, side),
+      }),
     initializeReader: (...args) =>
       this.readerInitialization.initialize(...args),
     showLoaded: (isSamePDF) => this.notifications.showCreated(isSamePDF),

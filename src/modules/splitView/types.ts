@@ -49,6 +49,7 @@ export interface SplitTabState {
   leftViewState: any;
   rightViewState: any;
   isCleaningUp: boolean;
+  isSwapping: boolean;
   isSamePDF: boolean;
   disposeAnnotations?: () => void;
   scrollSyncRAFPending: boolean;

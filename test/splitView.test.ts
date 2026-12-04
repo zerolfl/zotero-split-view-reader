@@ -300,6 +300,46 @@ describe("split reader integration", function () {
     assert.equal(buttons[1].getAttribute("aria-pressed"), "false");
   });
 
+  it("updates toolbar offsets and keeps controls inside the reader", async function () {
+    const state = await open(false);
+    const bar = state.container.querySelector(".svr-split-toolbar");
+    const host = bar.parentElement;
+    const initial = bar.getBoundingClientRect();
+    const x = getPref("toolbarOffsetX");
+    const y = getPref("toolbarOffsetY");
+    const observerCount = factory.toolbarObservers.length;
+    factory.registration.callbacks.registerToolbarPreferences(
+      config.prefsPrefix,
+    );
+    try {
+      setPref("toolbarOffsetX", 24);
+      setPref("toolbarOffsetY", -24);
+      await waitFor(
+        () => bar.getBoundingClientRect().left > initial.left + 20,
+        "toolbar preference update",
+      );
+      const moved = bar.getBoundingClientRect();
+      assert.closeTo(moved.left - initial.left, 24, 1);
+      assert.closeTo(moved.top - initial.top, -24, 1);
+
+      for (const offset of [-1000000, 1000000]) {
+        setPref("toolbarOffsetX", offset);
+        setPref("toolbarOffsetY", offset);
+        const rect = bar.getBoundingClientRect();
+        const bounds = host.getBoundingClientRect();
+        assert.isAtLeast(rect.left, bounds.left - 1);
+        assert.isAtMost(rect.right, bounds.right + 1);
+        assert.isAtLeast(rect.top, bounds.top - 1);
+        assert.isAtMost(rect.bottom, bounds.bottom + 1);
+      }
+    } finally {
+      setPref("toolbarOffsetX", x);
+      setPref("toolbarOffsetY", y);
+      for (const id of factory.toolbarObservers.splice(observerCount))
+        Zotero.Prefs.unregisterObserver(id);
+    }
+  });
+
   it("updates supported reader voice settings and tolerates missing controls", async function () {
     const state = await open(false);
     const voices = { en: { voice: "test-voice", speed: 1 } };
@@ -1011,7 +1051,18 @@ describe("split reader integration", function () {
       readerView.getCurrentViewStateFromBrowser(state.rightBrowser).pageIndex,
       0,
     );
-    await factory.pdfSwap.swap(state.tabID);
+    const swapped = factory.pdfSwap.swap(state.tabID);
+    const controls = Array.from(
+      state.container.querySelectorAll<HTMLButtonElement>(
+        ".svr-split-toolbar button",
+      ),
+    );
+    assert.isTrue(state.isSwapping);
+    assert.isTrue(controls.every((button) => button.disabled));
+    controls[0].click();
+    await swapped;
+    assert.isFalse(state.isSwapping);
+    assert.isTrue(controls.every((button) => !button.disabled));
 
     assert.equal(state.leftItemID, right.id);
     assert.equal(state.rightItemID, left.id);

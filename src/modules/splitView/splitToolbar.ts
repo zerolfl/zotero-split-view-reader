@@ -41,6 +41,7 @@ export function installSplitToolbar(
     .svr-split-toolbar button:hover { background:color-mix(in srgb,currentColor 16%,transparent) }
     .svr-split-toolbar button[aria-pressed=true] { background:color-mix(in srgb,AccentColor 55%,transparent) }
     .svr-split-toolbar button:focus-visible { outline:2px solid AccentColor; outline-offset:-2px }
+    .svr-split-toolbar .action:has(button:disabled) { opacity:.5 }
   `;
   bar.append(style);
   const primaryButtons = new Map<SplitSide, HTMLButtonElement>();
@@ -93,6 +94,9 @@ export function installSplitToolbar(
   }
   host.appendChild(bar);
   state.updateToolbar = () => {
+    bar.setAttribute("aria-busy", String(state.isSwapping));
+    for (const btn of bar.querySelectorAll("button"))
+      btn.disabled = state.isSwapping;
     bar.style.setProperty(
       "--toolbar-x",
       (getPref("toolbarOffsetX") || 0) + "px",

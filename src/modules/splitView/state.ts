@@ -45,6 +45,7 @@ export function createSplitTabState(
     rightViewerContainer: null,
     splitRatio: 0.5,
     isCleaningUp: false,
+    isSwapping: false,
     scrollSyncRAFPending: false,
     lastScrollSyncTime: 0,
     resizeTimerId: null,

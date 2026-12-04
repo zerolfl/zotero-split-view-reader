@@ -35,6 +35,7 @@ function setup({ failInitialization = false, timers, initialize } = {}) {
     },
     setupShell: (tabID, value, currentShell, currentWin) =>
       events.push(["shell", tabID, value, currentShell, currentWin]),
+    setupToolbar: (tabID) => events.push(["toolbar", tabID]),
     initializeReader: async (
       tabID,
       browser,
@@ -104,7 +105,8 @@ test("initializes different PDFs and persists the shared split setup", async () 
   assert.ok(fixture.events.some(([name, same]) => name === "loaded" && !same));
   assert.ok(!fixture.events.some(([name]) => name === "annotations"));
   assert.ok(fixture.events.some(([name]) => name === "session"));
-  assert.deepEqual(fixture.events.at(-1), ["rename", "split-tab"]);
+  assert.deepEqual(fixture.events.at(-2), ["rename", "split-tab"]);
+  assert.deepEqual(fixture.events.at(-1), ["toolbar", "split-tab"]);
 
   const [, scheduledState, scheduledWin, leftBrowser, rightBrowser] =
     fixture.getDelayedSetup();
@@ -112,6 +114,27 @@ test("initializes different PDFs and persists the shared split setup", async () 
   assert.strictEqual(scheduledWin, fixture.win);
   assert.strictEqual(leftBrowser, fixture.shell.leftBrowser);
   assert.strictEqual(rightBrowser, fixture.shell.rightBrowser);
+});
+
+test("exposes toolbar actions only after both readers finish initializing", async () => {
+  let release;
+  const pending = new Promise((resolve) => {
+    release = resolve;
+  });
+  const fixture = setup({ initialize: (isRight) => isRight && pending });
+  const initialized = fixture.service.createAndInitialize({
+    win: fixture.win,
+    tabID: "loading-tab",
+    shell: fixture.shell,
+    leftItem: fixture.leftItem,
+    rightItem: fixture.rightItem,
+    isSamePDF: false,
+  });
+  await Promise.resolve();
+  assert.ok(!fixture.events.some(([name]) => name === "toolbar"));
+  release();
+  await initialized;
+  assert.deepEqual(fixture.events.at(-1), ["toolbar", "loading-tab"]);
 });
 
 test("times out a stalled reader and ignores a later initialization completion", async () => {
@@ -145,6 +168,7 @@ test("times out a stalled reader and ignores a later initialization completion",
   await Promise.resolve();
   assert.deepEqual(fixture.events.at(-1), ["cleanup", "stalled-tab"]);
   assert.ok(!fixture.events.some(([name]) => name === "session"));
+  assert.ok(!fixture.events.some(([name]) => name === "toolbar"));
 });
 
 test("binds annotations for same-PDF creation", async () => {

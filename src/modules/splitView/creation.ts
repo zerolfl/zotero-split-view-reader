@@ -11,6 +11,11 @@ export interface SplitViewCreationDependencies {
     shell: SplitReaderTabShell,
     win: Window,
   ): void;
+  setupToolbar(
+    tabID: string,
+    state: SplitTabState,
+    shell: SplitReaderTabShell,
+  ): void;
   initializeReader(
     tabID: string,
     browser: XULBrowserElement,
@@ -140,6 +145,7 @@ export class SplitViewCreationService {
       );
       this.deps.writeSession(state);
       await this.deps.renameTab(tabID);
+      this.deps.setupToolbar(tabID, state, shell);
     } catch (error) {
       this.deps.cleanup(tabID);
       throw error;
