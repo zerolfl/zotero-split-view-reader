@@ -175,6 +175,24 @@ describe("split reader integration", function () {
     assert.fail(`Timed out waiting for ${label}: ${errors.join("; ")}`);
   }
 
+  function clickToolbarAction(
+    button: HTMLButtonElement,
+    service: any,
+    method: string,
+  ): Promise<void> {
+    const original = service[method];
+    let action: Promise<void> | undefined;
+    try {
+      service[method] = (...args: unknown[]) =>
+        (action = original.apply(service, args));
+      button.click();
+      assert.ok(action, method);
+      return action!;
+    } finally {
+      service[method] = original;
+    }
+  }
+
   function contentData(browser: XULBrowserElement, value: any): any {
     return Components.utils.cloneInto(value, browser.contentWindow!, {
       wrapReflectors: true,
@@ -291,16 +309,54 @@ describe("split reader integration", function () {
       }),
     );
     assert.notOk(state.dragOverlay);
-    buttons[1].click();
+    for (const button of buttons) {
+      assert.isNotEmpty(button.title);
+      assert.equal(button.getAttribute("tooltiptext"), button.title);
+    }
+    assert.closeTo(
+      Number(state.ownerWindow.getComputedStyle(bar).opacity),
+      0.18,
+      0.01,
+    );
+    setPrimarySide(state.tabID, null);
+    buttons[0].click();
+    assert.equal(state.primarySide, "left");
+    const win = state.ownerWindow;
+    const processor = Components.classes[
+      "@mozilla.org/text-input-processor;1"
+    ].createInstance(
+      (Components.interfaces as any).nsITextInputProcessor,
+    ) as any;
+    buttons[0].focus();
+    assert.isTrue(processor.beginInputTransactionForTests(win));
+    const press = (key: string, code: string, keyCode: number) => {
+      const event = new win.KeyboardEvent("", { key, code, keyCode });
+      processor.keydown(event);
+      processor.keyup(event);
+    };
+    press("Tab", "Tab", 9);
+    assert.strictEqual(state.ownerWindow.document.activeElement, buttons[1]);
+    await waitFor(() => Number(win.getComputedStyle(bar).opacity) === 1);
+    press("Enter", "Enter", 13);
     assert.equal(state.primarySide, "right");
+    const background = (button: HTMLButtonElement) =>
+      state.ownerWindow.getComputedStyle(button).backgroundColor;
+    assert.notEqual(background(buttons[0]), background(buttons[1]));
     assert.equal(buttons[0].getAttribute("aria-pressed"), "false");
     assert.equal(buttons[1].getAttribute("aria-pressed"), "true");
-    buttons[1].click();
+    press(" ", "Space", 32);
     assert.isNull(state.primarySide);
     assert.equal(buttons[1].getAttribute("aria-pressed"), "false");
   });
 
   it("updates toolbar offsets and keeps controls inside the reader", async function () {
+    const legacyKeys = [
+      "toolbarOffsetX",
+      "toolbarOffsetY",
+      ...["R", "G", "B"].map((color) => "primaryScrollbar" + color),
+    ].map((key) => config.prefsPrefix + "." + key);
+    const legacyValues = legacyKeys.map((key) => Zotero.Prefs.get(key, true));
+    for (const key of legacyKeys) Zotero.Prefs.set(key, 123, true);
     const state = await open(false);
     const bar = state.container.querySelector(".svr-split-toolbar");
     const host = bar.parentElement;
@@ -336,14 +392,13 @@ describe("split reader integration", function () {
     const reset = doc.createElement("button");
     reset.id = "svr-offset-reset";
     doc.body.append(reset);
-    const legacyKey = config.prefsPrefix + ".primaryScrollbarR";
-    const legacyValue = Zotero.Prefs.get(legacyKey, true);
+
     const observerCount = factory.toolbarObservers.length;
     factory.registration.callbacks.registerToolbarPreferences(
       config.prefsPrefix,
     );
     try {
-      Zotero.Prefs.set(legacyKey, 123, true);
+      assertOffset(0);
       await addon.hooks.onPrefsEvent("load", {
         window: { document: doc } as Window,
       });
@@ -369,7 +424,14 @@ describe("split reader integration", function () {
       assert.equal(getPref("toolbarOffsetXPercent"), 0);
       assert.equal(getPref("toolbarOffsetYPercent"), 0);
       assertOffset(0);
-      assert.equal(Zotero.Prefs.get(legacyKey, true), 123);
+      factory.layout.updateBrowserFlex(
+        state.leftBrowser,
+        state.rightBrowser,
+        0.3,
+      );
+      assertOffset(0);
+      host.style.width = "390px";
+      assertOffset(0);
 
       for (const offset of [-1000000, 1000000]) {
         setPref("toolbarOffsetXPercent", offset);
@@ -384,8 +446,10 @@ describe("split reader integration", function () {
     } finally {
       host.style.cssText = hostStyle;
       addon.data.prefs = previousPrefs;
-      if (legacyValue === undefined) Zotero.Prefs.clear(legacyKey, true);
-      else Zotero.Prefs.set(legacyKey, legacyValue, true);
+      legacyKeys.forEach((key, i) => {
+        if (legacyValues[i] === undefined) Zotero.Prefs.clear(key, true);
+        else Zotero.Prefs.set(key, legacyValues[i], true);
+      });
       setPref("toolbarOffsetXPercent", x);
       setPref("toolbarOffsetYPercent", y);
       for (const id of factory.toolbarObservers.splice(observerCount))
@@ -812,7 +876,9 @@ describe("split reader integration", function () {
         pageIndex: 1,
         scale: 125,
       });
-      await factory.sync.syncPositionAndScale(state.tabID, "left");
+      state.container
+        .querySelectorAll(".svr-split-toolbar .action:last-child button")[0]
+        .click();
       await waitFor(() => !state.syncPaused);
       const first = readerView.getImmediateViewStateFromReader(readers[0]);
       const second = readerView.getImmediateViewStateFromReader(readers[1]);
@@ -959,7 +1025,10 @@ describe("split reader integration", function () {
       assert.ok(nativeReader);
       await readerRuntime.waitForReaderReady(nativeReader);
       assert.equal(nativeReader.itemID, right.id);
-      assert.equal(nativeReader.getPrimaryViewState()?.pageIndex, 1);
+      assert.equal(
+        readerView.getImmediateViewStateFromReader(nativeReader)?.pageIndex,
+        1,
+      );
 
       const tabs = Zotero.getMainWindow().Zotero_Tabs as any;
       const data = tabs._getTab(state.tabID).tab.data;
@@ -1066,12 +1135,6 @@ describe("split reader integration", function () {
   it("swaps different PDFs together with their view positions and session data", async function () {
     const state = await open(false);
     setPrimarySide(state.tabID, null);
-    factory.interactions.activateSide(
-      state.tabID,
-      "right",
-      Zotero.getMainWindow(),
-    );
-
     const oldLeft = readerRuntime.getInternalReaderFromBrowser(
       state.leftBrowser,
     );
@@ -1104,12 +1167,19 @@ describe("split reader integration", function () {
       readerView.getCurrentViewStateFromBrowser(state.rightBrowser).pageIndex,
       0,
     );
-    const swapped = factory.pdfSwap.swap(state.tabID);
+
     const controls = Array.from(
       state.container.querySelectorAll<HTMLButtonElement>(
         ".svr-split-toolbar button",
       ),
     );
+    factory.interactions.activateSide(
+      state.tabID,
+      "right",
+      Zotero.getMainWindow(),
+    );
+
+    const swapped = clickToolbarAction(controls[0], factory.pdfSwap, "swap");
     assert.isTrue(state.isSwapping);
     assert.isTrue(controls.every((button) => button.disabled));
     controls[0].click();
@@ -1232,7 +1302,11 @@ describe("split reader integration", function () {
     const originalSelect = selector.select;
     try {
       selector.select = async () => left;
-      await factory.pdfReplacement.selectAndLoad(state.tabID, "right");
+      await clickToolbarAction(
+        state.container.querySelectorAll(".svr-split-toolbar button")[5],
+        factory.pdfReplacement,
+        "selectAndLoad",
+      );
     } finally {
       selector.select = originalSelect;
     }
@@ -1281,7 +1355,17 @@ describe("split reader integration", function () {
       scale: 100,
     });
 
-    await factory.lifecycle.separate(state.tabID, "right");
+    factory.interactions.activateSide(
+      state.tabID,
+      "right",
+      Zotero.getMainWindow(),
+    );
+
+    await clickToolbarAction(
+      state.container.querySelectorAll(".svr-split-toolbar button")[1],
+      factory.lifecycle,
+      "separate",
+    );
 
     assert.isUndefined(factory.stateStore.get(state.tabID));
     assert.strictEqual(
