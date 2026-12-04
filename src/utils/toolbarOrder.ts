@@ -1,9 +1,9 @@
 export const DEFAULT_TOOLBAR_ORDER = [
   "swap",
   "separate",
-  "primary",
   "change",
   "match",
+  "primary",
   "close",
 ] as const;
 

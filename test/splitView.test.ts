@@ -520,9 +520,9 @@ describe("split reader integration", function () {
         "close",
         "swap",
         "separate",
-        "primary",
         "change",
         "match",
+        "primary",
       ];
       assert.equal(getPref("toolbarOrder"), reordered.join(","));
       assert.deepEqual(orderOf(preview), reordered);
@@ -549,9 +549,9 @@ describe("split reader integration", function () {
       const keyboardOrder = [
         "close",
         "swap",
-        "primary",
         "separate",
         "change",
+        "primary",
         "match",
       ];
       assert.deepEqual(orderOf(preview), keyboardOrder);
@@ -1000,9 +1000,9 @@ describe("split reader integration", function () {
         scale: 125,
       });
       state.container
-        .querySelectorAll(
-          ".svr-split-toolbar .action:nth-last-child(2) button",
-        )[0]
+        .querySelector<HTMLButtonElement>(
+          '.svr-split-toolbar [data-action="match"] button',
+        )!
         .click();
       await waitFor(() => !state.syncPaused);
       const first = readerView.getImmediateViewStateFromReader(readers[0]);
@@ -1402,7 +1402,9 @@ describe("split reader integration", function () {
     try {
       selector.select = async () => left;
       await clickToolbarAction(
-        state.container.querySelectorAll(".svr-split-toolbar button")[5],
+        state.container.querySelector<HTMLButtonElement>(
+          '.svr-split-toolbar [data-action="change"] button:last-child',
+        )!,
         factory.pdfReplacement,
         "selectAndLoad",
       );
