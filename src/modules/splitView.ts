@@ -63,6 +63,8 @@ import { SplitViewRegistration } from "./splitView/registration";
 import { libraryPane } from "../platform/libraryPane";
 import { config } from "../../package.json";
 import { getString } from "../utils/locale";
+import { syncToolbarOffsetControls } from "../ui/toolbarOffsetControls";
+import { DEFAULT_TOOLBAR_OFFSET_LIMITS } from "../utils/toolbarPosition";
 import { clearPref, getPref } from "../utils/prefs";
 
 export class SplitViewFactory {
@@ -317,9 +319,10 @@ export class SplitViewFactory {
         reportAnnotationFailure(browser, error),
       toggleContextPane: (tabID) =>
         this.splitContextPane.toggleForReader(tabID),
-      afterReady: (_tabID, browser, side) => {
+      afterReady: (tabID, browser, side) => {
         if (side === "left") splitContextPane.hideReaderSidenav(browser);
         else splitContextPane.injectReaderHandler(browser);
+        this.stateStore.get(tabID)?.updateToolbar?.();
       },
     },
   );
@@ -344,18 +347,32 @@ export class SplitViewFactory {
       this.splitContextPane.setupForCreatedTab(tabID, win);
     },
     setupToolbar: (tabID, state, shell) =>
-      installSplitToolbar(shell.mainHbox, state, this.menuPresentation, {
-        swap: () => void this.pdfSwap.swap(tabID),
-        separate: () => void this.lifecycle.separate(tabID, state.activeSide),
-        primary: (side) =>
-          this.primaryView.setSide(
-            tabID,
-            this.primaryView.getMenuConfig(state, side).targetPrimarySide,
-          ),
-        change: (side) => void this.pdfReplacement.selectAndLoad(tabID, side),
-        match: (side) => this.sync.syncPositionAndScale(tabID, side),
-        close: (side) => void this.lifecycle.revertToSingleReader(tabID, side),
-      }),
+      installSplitToolbar(
+        shell.mainHbox,
+        state,
+        this.menuPresentation,
+        {
+          swap: () => void this.pdfSwap.swap(tabID),
+          separate: () => void this.lifecycle.separate(tabID, state.activeSide),
+          primary: (side) =>
+            this.primaryView.setSide(
+              tabID,
+              this.primaryView.getMenuConfig(state, side).targetPrimarySide,
+            ),
+          change: (side) => void this.pdfReplacement.selectAndLoad(tabID, side),
+          match: (side) => this.sync.syncPositionAndScale(tabID, side),
+          close: (side) =>
+            void this.lifecycle.revertToSingleReader(tabID, side),
+        },
+        () => {
+          const prefsWindow = addon.data.prefs?.window;
+          if (prefsWindow && !prefsWindow.closed)
+            syncToolbarOffsetControls(
+              prefsWindow.document,
+              this.getToolbarOffsetLimits(),
+            );
+        },
+      ),
     initializeReader: (...args) =>
       this.readerInitialization.initialize(...args),
     showLoaded: (isSamePDF) => this.notifications.showCreated(isSamePDF),
@@ -642,6 +659,18 @@ export class SplitViewFactory {
    */
   static registerPrefObservers() {
     this.registration.registerPreferences(config.prefsPrefix);
+  }
+
+  static getToolbarOffsetLimits() {
+    const selectedID = tabsForWindowIfAvailable(
+      Zotero.getMainWindow(),
+    )?.selectedID;
+    return (
+      (selectedID && this.stateStore.get(selectedID)?.toolbarOffsetLimits) ||
+      [...this.stateStore.values()].find((state) => state.toolbarOffsetLimits)
+        ?.toolbarOffsetLimits ||
+      DEFAULT_TOOLBAR_OFFSET_LIMITS
+    );
   }
 
   /**

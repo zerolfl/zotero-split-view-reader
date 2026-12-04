@@ -73,6 +73,44 @@ describe("split reader integration", function () {
     return state;
   }
 
+  function readingBounds(state: any) {
+    const host = state.container
+      .querySelector(".svr-split-toolbar")
+      .parentElement.getBoundingClientRect();
+    const views = [state.leftBrowser, state.rightBrowser].map((browser) => {
+      const frame = readerView.getPrimaryViewFrameFromBrowser(browser)!;
+      const rect = frame.getBoundingClientRect();
+      const outer = browser.getBoundingClientRect();
+      const toolbar = frame.ownerDocument
+        .querySelector(".toolbar")!
+        .getBoundingClientRect();
+      return {
+        left: outer.left + rect.left,
+        right: outer.left + rect.right,
+        top: outer.top + Math.max(rect.top, toolbar.bottom),
+        bottom: outer.top + rect.bottom,
+      };
+    });
+    const left = Math.max(
+      host.left,
+      Math.min(...views.map((view) => view.left)),
+    );
+    const right = Math.min(
+      host.right,
+      Math.max(...views.map((view) => view.right)),
+    );
+    const top = Math.max(host.top, ...views.map((view) => view.top));
+    const bottom = Math.min(host.bottom, ...views.map((view) => view.bottom));
+    return {
+      left,
+      right,
+      top,
+      bottom,
+      width: right - left,
+      height: bottom - top,
+    };
+  }
+
   it("keeps the split-view command enabled in a native reader context menu", async function () {
     const reader = (await Zotero.Reader.open(left.id))!;
     await readerRuntime.waitForReaderReady(reader);
@@ -296,7 +334,7 @@ describe("split reader integration", function () {
     );
     assert.closeTo(
       rect.top + rect.height / 2,
-      divider.top + divider.height / 2,
+      readingBounds(state).top + readingBounds(state).height / 2,
       1,
     );
     buttons[1].dispatchEvent(
@@ -360,20 +398,27 @@ describe("split reader integration", function () {
     const host = bar.parentElement;
     const hostStyle = host.style.cssText;
     const divider = host.querySelector(".split-view-resizer");
-    function assertOffset(percent: number) {
-      const bounds = host.getBoundingClientRect();
-      const anchor = divider.getBoundingClientRect();
-      const rect = bar.getBoundingClientRect();
-      assert.closeTo(
-        rect.left + rect.width / 2,
-        anchor.left + anchor.width / 2 + (bounds.width * percent) / 100,
-        1,
-      );
-      assert.closeTo(
-        rect.top + rect.height / 2,
-        bounds.top + bounds.height * (0.5 - percent / 100),
-        1,
-      );
+    async function assertOffset() {
+      await waitFor(() => {
+        const bounds = readingBounds(state);
+        const anchor = divider.getBoundingClientRect();
+        const rect = bar.getBoundingClientRect();
+        return (
+          Math.abs(
+            rect.left +
+              rect.width / 2 -
+              (anchor.left +
+                anchor.width / 2 +
+                (bounds.width * getPref("toolbarOffsetXPercent")) / 100),
+          ) < 1 &&
+          Math.abs(
+            rect.top +
+              rect.height / 2 -
+              (bounds.top +
+                bounds.height * (0.5 - getPref("toolbarOffsetYPercent") / 100)),
+          ) < 1
+        );
+      }, "toolbar offsets within PDF reading area");
     }
     const x = getPref("toolbarOffsetXPercent");
     const y = getPref("toolbarOffsetYPercent");
@@ -396,7 +441,7 @@ describe("split reader integration", function () {
       config.prefsPrefix,
     );
     try {
-      assertOffset(0);
+      await assertOffset();
       await addon.hooks.onPrefsEvent("load", {
         window: { document: doc } as Window,
       });
@@ -404,7 +449,7 @@ describe("split reader integration", function () {
         input.value = "24";
         input.dispatchEvent(new window.Event("change"));
       }
-      assertOffset(24);
+      await assertOffset();
       const original = host.getBoundingClientRect();
       host.style.flex = "none";
       host.style.width = original.width * 0.8 + "px";
@@ -412,7 +457,7 @@ describe("split reader integration", function () {
       const resized = host.getBoundingClientRect();
       assert.isBelow(resized.width, original.width - 1);
       assert.isBelow(resized.height, original.height - 1);
-      assertOffset(24);
+      await assertOffset();
 
       reset.click();
       assert.deepEqual(
@@ -421,26 +466,50 @@ describe("split reader integration", function () {
       );
       assert.equal(getPref("toolbarOffsetXPercent"), 0);
       assert.equal(getPref("toolbarOffsetYPercent"), 0);
-      assertOffset(0);
+      await assertOffset();
       factory.layout.updateBrowserFlex(
         state.leftBrowser,
         state.rightBrowser,
         0.3,
       );
-      assertOffset(0);
+      await assertOffset();
       host.style.width = "390px";
-      assertOffset(0);
+      await assertOffset();
 
       for (const offset of [-1000000, 1000000]) {
-        setPref("toolbarOffsetXPercent", offset);
-        setPref("toolbarOffsetYPercent", offset);
+        for (const [index, axis] of (["X", "Y"] as const).entries()) {
+          const input = inputs[index];
+          input.value = String(offset);
+          input.dispatchEvent(new window.Event("input"));
+          const limit = offset > 0 ? input.max : input.min;
+          assert.equal(input.value, limit);
+          assert.equal(getPref(`toolbarOffset${axis}Percent`), Number(limit));
+          if (offset > 0) input.stepUp();
+          else input.stepDown();
+          assert.equal(input.value, limit);
+        }
         const rect = bar.getBoundingClientRect();
-        const bounds = host.getBoundingClientRect();
+        const bounds = readingBounds(state);
         assert.isAtLeast(rect.left, bounds.left - 1);
         assert.isAtMost(rect.right, bounds.right + 1);
         assert.isAtLeast(rect.top, bounds.top - 1);
         assert.isAtMost(rect.bottom, bounds.bottom + 1);
       }
+      host.style.height = "180px";
+      await waitFor(
+        () => inputs[1].min === "0" && inputs[1].max === "0",
+        "short reader offset limits",
+      );
+      assert.equal(getPref("toolbarOffsetYPercent"), 0);
+      const limited = bar.getBoundingClientRect();
+      assert.isAtLeast(limited.top, readingBounds(state).top - 1);
+      assert.isAtMost(limited.bottom, readingBounds(state).bottom + 1);
+      host.style.cssText = hostStyle;
+      await waitFor(
+        () => Number(inputs[1].max) > 0,
+        "restored reader offset limits",
+      );
+      await assertOffset();
     } finally {
       host.style.cssText = hostStyle;
       addon.data.prefs = previousPrefs;

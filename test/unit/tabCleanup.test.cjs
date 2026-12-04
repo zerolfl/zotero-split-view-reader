@@ -25,6 +25,7 @@ function setup({
     leftViewerContainer: {},
     rightViewerContainer: {},
     disposeAnnotations: () => events.push(["annotations"]),
+    disposeToolbar: () => events.push(["toolbar"]),
     isCleaningUp: false,
   };
   const states = new Map([["split", state]]);
@@ -81,6 +82,8 @@ test("unloads readers before clearing tracked resources and stops sync first", (
   fixture.cleanup.cleanup("split");
 
   const names = fixture.events.map(([name]) => name);
+  assert.ok(names.indexOf("toolbar") < names.indexOf("unload"));
+  assert.equal(fixture.state.disposeToolbar, undefined);
   assert.ok(names.indexOf("unload") < names.indexOf("stop-sync"));
   assert.ok(names.indexOf("stop-sync") < names.indexOf("remove-state"));
   assert.ok(names.includes("listener"));

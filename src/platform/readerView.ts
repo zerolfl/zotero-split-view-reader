@@ -31,6 +31,15 @@ function getPrimaryViewWindowFromBrowser(
   }
 }
 
+function getPrimaryViewFrameFromBrowser(
+  browser: XULBrowserElement,
+): HTMLIFrameElement | null {
+  return (
+    readerRuntime.getInternalReaderFromBrowser(browser)?._primaryView
+      ?._iframe || null
+  );
+}
+
 async function getViewStateFromReader(reader: any): Promise<any> {
   try {
     const internal = reader?._internalReader || reader;
@@ -224,6 +233,7 @@ function getViewerContainerFromBrowser(
 }
 
 export const readerView = {
+  getPrimaryViewFrameFromBrowser,
   getPrimaryViewWindowFromBrowser,
   getPdfViewerFromReader,
   getViewStateFromReader,

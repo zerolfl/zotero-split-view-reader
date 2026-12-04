@@ -1,3 +1,5 @@
+import type { ToolbarOffsetLimits } from "../../utils/toolbarPosition";
+
 export type SplitSide = "left" | "right";
 
 export interface TrackedEventListener {
@@ -50,6 +52,8 @@ export interface SplitTabState {
   lastScrollSyncTime: number;
   resizeTimerId: number | null;
   updateToolbar?: () => void;
+  toolbarOffsetLimits?: ToolbarOffsetLimits;
+  disposeToolbar?: () => void;
   dragOverlay?: HTMLElement | null;
 }
 

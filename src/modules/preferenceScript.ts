@@ -14,6 +14,7 @@ import {
   normalizeCommandPaletteFontSize,
 } from "../ui/paletteFontSize";
 import { installToolbarOrderEditor } from "../ui/toolbarOrderEditor";
+import { bindToolbarOffsetControls } from "../ui/toolbarOffsetControls";
 
 let cancelCommandShortcutCapture: (() => void) | null = null;
 
@@ -93,6 +94,9 @@ function bindPrefEvents() {
 
   bindCommandShortcutEvents(doc);
   installToolbarOrderEditor(doc);
+  bindToolbarOffsetControls(doc, () =>
+    SplitViewFactory.getToolbarOffsetLimits(),
+  );
 
   // Checkbox: Follow mouse focus to switch primary window
   const followFocusCheckbox = doc.querySelector(
@@ -127,20 +131,6 @@ function bindPrefEvents() {
       commandPalette.refreshFontSize();
     },
   );
-
-  for (const axis of ["X", "Y"] as const) {
-    const input = doc.querySelector<HTMLInputElement>("#svr-offset-" + axis);
-    if (!input) continue;
-    const key = `toolbarOffset${axis}Percent` as const;
-    input.value = String(getPref(key) || 0);
-    input.addEventListener("change", () =>
-      setPref(key, parseInt(input.value, 10) || 0),
-    );
-    doc.querySelector("#svr-offset-reset")?.addEventListener("click", () => {
-      input.value = "0";
-      setPref(key, 0);
-    });
-  }
 }
 
 function syncCommandShortcut(doc: Document) {

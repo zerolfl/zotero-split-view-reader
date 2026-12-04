@@ -46,7 +46,7 @@ Change the shortcut in `Edit` → `Settings` → `Split-View Reader` → `Comman
 
 Hover over the divider toolbar or press Tab to focus its buttons. Swap PDFs and Separate Views apply to the whole tab. For Primary View, Change PDF, Match View and Close This View, choose the left or right half to act on that pane. Match copies the opposite pane’s position and zoom. Click the selected Primary half again to turn off sync. Close This View keeps the other pane open with its position and zoom.
 
-Appearance settings let you offset the toolbar by a percentage of the split reader’s width or height. Positive offsets move it right or up, negative offsets move it left or down, and 0% aligns it with the divider and the vertical center of the reader.
+Appearance settings let you offset the toolbar by a percentage of the PDF reading area’s width or height. Positive offsets move it right or up, negative offsets move it left or down, and 0% aligns it with the divider and the vertical center of the reading area. Offset inputs stay within the available space, keeping the toolbar below the reader toolbars and inside the reading area.
 
 Drag rows in the toolbar preview under Appearance to change their order. Paired halves move together, and changes apply immediately. Use Reset to default to restore the original order.
 

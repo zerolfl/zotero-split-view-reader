@@ -1,6 +1,7 @@
 import type { SplitSide, SplitTabState } from "./types";
 import type { ReaderMenuPresentation } from "./readerMenuPresentation";
 import { getPref } from "../../utils/prefs";
+import { installToolbarPosition } from "./toolbarPosition";
 import {
   DEFAULT_TOOLBAR_ORDER,
   normalizeToolbarOrder,
@@ -33,9 +34,7 @@ export function createSplitToolbar(
   const style = html("style");
   style.textContent = `
     .svr-split-toolbar { position:absolute; z-index:101; display:flex; flex-direction:column; gap:4px; padding:4px;
-      left:0; top:0; --anchor-x:clamp(200px,var(--split-position,50cqw),100cqw - 200px);
-      transform:translate(clamp(0px,var(--anchor-x) + var(--toolbar-x) - 50%,100cqw - 100%),
-                          clamp(0px,50cqh - var(--toolbar-y) - 50%,100cqh - 100%));
+      left:0; top:0; transform:translate(var(--toolbar-left,0px),var(--toolbar-top,0px));
       max-width:100%; max-height:100%; overflow:auto; box-sizing:border-box;
       color:CanvasText; background:Canvas; border:1px solid GrayText; border-radius:6px; opacity:.18; transition:opacity .7s cubic-bezier(.4,0,.2,1) .4s; }
     .svr-split-toolbar:hover,.svr-split-toolbar:has(:focus-visible) { opacity:1; transition:opacity .16s ease-out }
@@ -129,6 +128,7 @@ export function installSplitToolbar(
   state: SplitTabState,
   labels: ReaderMenuPresentation,
   actions: ToolbarActions,
+  onBoundsChanged: () => void,
 ) {
   const doc = state.ownerWindow.document;
   const { bar, primaryButtons, setOrder } = createSplitToolbar(
@@ -137,18 +137,12 @@ export function installSplitToolbar(
     actions,
   );
   host.appendChild(bar);
+  const position = installToolbarPosition(host, bar, state, onBoundsChanged);
+  state.disposeToolbar = position.dispose;
   state.updateToolbar = () => {
     bar.setAttribute("aria-busy", String(state.isSwapping));
     for (const btn of bar.querySelectorAll("button"))
       btn.disabled = state.isSwapping;
-    bar.style.setProperty(
-      "--toolbar-x",
-      (getPref("toolbarOffsetXPercent") || 0) + "cqw",
-    );
-    bar.style.setProperty(
-      "--toolbar-y",
-      (getPref("toolbarOffsetYPercent") || 0) + "cqh",
-    );
     for (const [side, btn] of primaryButtons) {
       const selected = state.primarySide === side;
       btn.setAttribute("aria-pressed", String(selected));
@@ -160,6 +154,7 @@ export function installSplitToolbar(
       btn.setAttribute("aria-label", btn.title);
     }
     setOrder(normalizeToolbarOrder(getPref("toolbarOrder") || ""));
+    position.update();
   };
   state.updateToolbar();
 }

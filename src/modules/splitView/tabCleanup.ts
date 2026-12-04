@@ -34,6 +34,8 @@ export class SplitTabCleanup {
     const state = this.deps.getState(tabID);
     if (!state) return;
     state.isCleaningUp = true;
+    state.disposeToolbar?.();
+    state.disposeToolbar = undefined;
 
     const leftBrowser = state.leftBrowser;
     const rightBrowser = state.rightBrowser;
