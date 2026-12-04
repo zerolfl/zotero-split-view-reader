@@ -13,6 +13,7 @@ declare namespace _ZoteroTypes {
       "splitTabsTitle": string;
       "toolbarOffsetXPercent": number;
       "toolbarOffsetYPercent": number;
+      "toolbarOrder": string;
     };
   }
 }

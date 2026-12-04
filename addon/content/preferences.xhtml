@@ -25,7 +25,15 @@
     border-radius: 0; background: transparent; } .svr-offset-row,
     .svr-offset-row label { display: flex; align-items: center; gap: 4px; }
     .svr-offset-row { flex-wrap: wrap; column-gap: 10px; } .svr-offset-row input
-    { box-sizing: border-box; width: 76px; }
+    { box-sizing: border-box; width: 76px; } .svr-toolbar-order-row { display:
+    flex; align-items: flex-start; gap: 12px; margin: 8px 0; }
+    #svr-toolbar-order-preview { flex: 0 0 38px; width: 38px; }
+    .svr-toolbar-preview .action, .svr-toolbar-preview button { cursor: grab; }
+    .svr-toolbar-preview .action:active, .svr-toolbar-preview button:active {
+    cursor: grabbing; } .svr-toolbar-preview .svr-order-dragging { opacity: .35;
+    } .svr-toolbar-preview .svr-order-before { box-shadow: inset 0 2px
+    AccentColor; } .svr-toolbar-preview .svr-order-after { box-shadow: inset 0
+    -2px AccentColor; } .svr-toolbar-order-copy { flex: 1; min-width: 0; }
   </html:style>
 </linkset>
 <groupbox
@@ -176,6 +184,25 @@
     data-l10n-id="pref-toolbar-offset-desc"
     class="svr-setting-desc"
   />
+  <html:div class="svr-toolbar-order-row">
+    <html:div id="svr-toolbar-order-preview" />
+    <html:div class="svr-toolbar-order-copy">
+      <html:div class="svr-setting-row">
+        <html:label
+          data-l10n-id="pref-toolbar-order"
+          class="svr-inline-label"
+        ></html:label>
+        <html:button
+          id="svr-toolbar-order-reset"
+          data-l10n-id="pref-toolbar-order-reset"
+        />
+      </html:div>
+      <html:div
+        data-l10n-id="pref-toolbar-order-desc"
+        class="svr-setting-desc"
+      />
+    </html:div>
+  </html:div>
 </groupbox>
 
 <vbox class="svr-section-about">

@@ -8,6 +8,7 @@ import { readerReadAloud } from "../src/platform/readerReadAloud";
 import { findReaderZoomButton } from "../src/platform/readerToolbar";
 import { getPref, setPref } from "../src/utils/prefs";
 import { createPDFAttachment } from "./fixtures/pdf";
+import { DEFAULT_TOOLBAR_ORDER } from "../src/utils/toolbarOrder";
 
 describe("split reader integration", function () {
   this.timeout(30000);
@@ -449,6 +450,131 @@ describe("split reader integration", function () {
       });
       setPref("toolbarOffsetXPercent", x);
       setPref("toolbarOffsetYPercent", y);
+      for (const id of factory.toolbarObservers.splice(observerCount))
+        Zotero.Prefs.unregisterObserver(id);
+    }
+  });
+
+  it("reorders toolbar rows from settings and persists, cancels and resets changes", async function () {
+    const state = await open(false);
+    const win = Zotero.getMainWindow();
+    const doc = win.document;
+    const instance = Zotero[config.addonInstance];
+    const previousPrefs = instance.data.prefs;
+    const originalOrder = getPref("toolbarOrder");
+    const live = state.container.querySelector(".svr-split-toolbar");
+    const fixture = doc.createElementNS(
+      "http://www.w3.org/1999/xhtml",
+      "div",
+    ) as HTMLDivElement;
+    fixture.style.cssText =
+      "position:fixed;left:0;top:0;width:220px;height:260px;z-index:1000;background:Canvas";
+    const host = doc.createElementNS("http://www.w3.org/1999/xhtml", "div");
+    host.id = "svr-toolbar-order-preview";
+    const reset = doc.createElementNS(
+      "http://www.w3.org/1999/xhtml",
+      "button",
+    ) as HTMLButtonElement;
+    reset.id = "svr-toolbar-order-reset";
+    fixture.append(host, reset);
+    doc.documentElement.append(fixture);
+    const orderOf = (bar: Element) =>
+      Array.from(bar.querySelectorAll<HTMLElement>(".action"), (row) =>
+        row.getAttribute("data-action"),
+      );
+    const observerCount = factory.toolbarObservers.length;
+    factory.registration.callbacks.registerToolbarPreferences(
+      config.prefsPrefix,
+    );
+    try {
+      setPref("toolbarOrder", DEFAULT_TOOLBAR_ORDER.join(","));
+      await instance.hooks.onPrefsEvent("load", { window: win });
+      let preview = host.querySelector<HTMLElement>(".svr-toolbar-preview")!;
+      assert.ok(preview);
+      assert.deepEqual(orderOf(preview), [...DEFAULT_TOOLBAR_ORDER]);
+      assert.closeTo(
+        preview.getBoundingClientRect().width,
+        live.getBoundingClientRect().width,
+        1,
+      );
+      assert.equal(win.getComputedStyle(preview).opacity, "1");
+      const transfer = new win.DataTransfer();
+      const drag = (element: Element, type: string, clientY = 0) =>
+        element.dispatchEvent(
+          new win.DragEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            dataTransfer: transfer,
+            clientY,
+          }),
+        );
+      let close = preview.querySelector<HTMLElement>('[data-action="close"]')!;
+      let swap = preview.querySelector<HTMLElement>('[data-action="swap"]')!;
+      const beforeSwap = () => swap.getBoundingClientRect().top + 2;
+      drag(close.querySelector("button")!, "dragstart");
+      drag(swap, "dragover", beforeSwap());
+      assert.equal(getPref("toolbarOrder"), DEFAULT_TOOLBAR_ORDER.join(","));
+      drag(swap, "drop", beforeSwap());
+      drag(close, "dragend");
+      const reordered = [
+        "close",
+        "swap",
+        "separate",
+        "primary",
+        "change",
+        "match",
+      ];
+      assert.equal(getPref("toolbarOrder"), reordered.join(","));
+      assert.deepEqual(orderOf(preview), reordered);
+      assert.deepEqual(orderOf(live), reordered);
+      assert.lengthOf(close.querySelectorAll("button"), 2);
+      setPrimarySide(state.tabID, null);
+      live
+        .querySelector<HTMLButtonElement>('[data-action="primary"] button')!
+        .click();
+      assert.equal(state.primarySide, "left");
+
+      const primary = preview.querySelector<HTMLButtonElement>(
+        '[data-action="primary"] button:last-child',
+      )!;
+      primary.focus();
+      primary.dispatchEvent(
+        new win.KeyboardEvent("keydown", {
+          key: "ArrowUp",
+          altKey: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      const keyboardOrder = [
+        "close",
+        "swap",
+        "primary",
+        "separate",
+        "change",
+        "match",
+      ];
+      assert.deepEqual(orderOf(preview), keyboardOrder);
+      assert.deepEqual(orderOf(live), keyboardOrder);
+      assert.strictEqual(doc.activeElement, primary);
+      await instance.hooks.onPrefsEvent("load", { window: win });
+      preview = host.querySelector<HTMLElement>(".svr-toolbar-preview")!;
+      assert.deepEqual(orderOf(preview), keyboardOrder);
+      close = preview.querySelector<HTMLElement>('[data-action="close"]')!;
+      swap = preview.querySelector<HTMLElement>('[data-action="swap"]')!;
+      drag(close, "dragstart");
+      drag(swap, "dragover", swap.getBoundingClientRect().bottom - 2);
+      drag(close, "dragend");
+      assert.equal(getPref("toolbarOrder"), keyboardOrder.join(","));
+      assert.deepEqual(orderOf(preview), keyboardOrder);
+      reset.click();
+      assert.equal(getPref("toolbarOrder"), DEFAULT_TOOLBAR_ORDER.join(","));
+      assert.deepEqual(orderOf(preview), [...DEFAULT_TOOLBAR_ORDER]);
+      assert.deepEqual(orderOf(live), [...DEFAULT_TOOLBAR_ORDER]);
+    } finally {
+      setPref("toolbarOrder", originalOrder);
+      fixture.remove();
+      instance.data.prefs = previousPrefs;
       for (const id of factory.toolbarObservers.splice(observerCount))
         Zotero.Prefs.unregisterObserver(id);
     }

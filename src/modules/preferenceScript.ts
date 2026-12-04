@@ -13,6 +13,7 @@ import {
   DEFAULT_COMMAND_PALETTE_FONT_SIZE,
   normalizeCommandPaletteFontSize,
 } from "../ui/paletteFontSize";
+import { installToolbarOrderEditor } from "../ui/toolbarOrderEditor";
 
 let cancelCommandShortcutCapture: (() => void) | null = null;
 
@@ -91,6 +92,7 @@ function bindPrefEvents() {
   const doc = addon.data.prefs.window.document;
 
   bindCommandShortcutEvents(doc);
+  installToolbarOrderEditor(doc);
 
   // Checkbox: Follow mouse focus to switch primary window
   const followFocusCheckbox = doc.querySelector(

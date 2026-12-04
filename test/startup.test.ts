@@ -56,6 +56,9 @@ describe(`startup (Zotero ${clientVersion})`, function () {
       "pref-command-shortcut-cancel",
       "pref-command-palette-font-size",
       "pref-command-palette-font-size-desc",
+      "pref-toolbar-order",
+      "pref-toolbar-order-reset",
+      "pref-toolbar-order-desc",
     ]) {
       const [message] = preferenceLocale.formatMessagesSync([
         { id: `${config.addonRef}-${id}` },

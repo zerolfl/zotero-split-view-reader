@@ -48,6 +48,8 @@ Hover over the divider toolbar or press Tab to focus its buttons. Swap PDFs and 
 
 Appearance settings let you offset the toolbar by a percentage of the split reader’s width or height. Positive offsets move it right or up, negative offsets move it left or down, and 0% aligns it with the divider and the vertical center of the reader.
 
+Drag rows in the toolbar preview under Appearance to change their order. Paired halves move together, and changes apply immediately. Use Reset to default to restore the original order.
+
 - Zooming with `Ctrl + mouse wheel` stays independently controlled in the current view and does not trigger sync.
 
 ### Settings
