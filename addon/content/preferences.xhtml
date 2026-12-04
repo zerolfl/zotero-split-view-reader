@@ -22,7 +22,10 @@
     -moz-appearance: none; appearance: none; margin-top: 8px; padding: 0;
     border: 0; background: transparent; box-shadow: none; } .svr-section-about
     .svr-section-heading { margin: 0 0 6px; padding: 0 0 8px; border: 0;
-    border-radius: 0; background: transparent; }
+    border-radius: 0; background: transparent; } .svr-offset-row,
+    .svr-offset-row label { display: flex; align-items: center; gap: 4px; }
+    .svr-offset-row { flex-wrap: wrap; column-gap: 10px; } .svr-offset-row input
+    { box-sizing: border-box; width: 76px; }
   </html:style>
 </linkset>
 <groupbox
@@ -146,25 +149,32 @@
     data-l10n-id="pref-command-palette-font-size-desc"
     class="svr-setting-desc"
   />
-  <hbox align="center"
-    ><html:label
-      for="svr-offset-X"
-      data-l10n-id="pref-toolbar-offset-x" /><html:input
-      id="svr-offset-X"
-      type="number"
-      preference="toolbarOffsetX"
-  /></hbox>
-  <hbox align="center"
-    ><html:label
-      for="svr-offset-Y"
-      data-l10n-id="pref-toolbar-offset-y" /><html:input
-      id="svr-offset-Y"
-      type="number"
-      preference="toolbarOffsetY"
-  /></hbox>
-  <html:button
-    id="svr-offset-reset"
-    data-l10n-id="pref-command-shortcut-reset"
+  <html:div
+    class="svr-offset-row svr-setting-row"
+    role="group"
+    aria-labelledby="svr-offset-label"
+  >
+    <html:span id="svr-offset-label" data-l10n-id="pref-toolbar-offset" />
+    <html:label
+      ><html:span data-l10n-id="pref-toolbar-offset-x" /><html:input
+        id="svr-offset-X"
+        type="number"
+        preference="toolbarOffsetX"
+    /></html:label>
+    <html:label
+      ><html:span data-l10n-id="pref-toolbar-offset-y" /><html:input
+        id="svr-offset-Y"
+        type="number"
+        preference="toolbarOffsetY"
+    /></html:label>
+    <html:button
+      id="svr-offset-reset"
+      data-l10n-id="pref-toolbar-offset-reset"
+    />
+  </html:div>
+  <description
+    data-l10n-id="pref-toolbar-offset-desc"
+    class="svr-setting-desc"
   />
 </groupbox>
 

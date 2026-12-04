@@ -307,13 +307,34 @@ describe("split reader integration", function () {
     const initial = bar.getBoundingClientRect();
     const x = getPref("toolbarOffsetX");
     const y = getPref("toolbarOffsetY");
+    const addon = Zotero[config.addonInstance];
+    const previousPrefs = addon.data.prefs;
+    const doc = window.document.implementation.createHTMLDocument();
+    const inputs = ["X", "Y"].map((axis) => {
+      const input = doc.createElement("input");
+      input.type = "number";
+      input.id = "svr-offset-" + axis;
+      doc.body.append(input);
+      return input;
+    });
+    const reset = doc.createElement("button");
+    reset.id = "svr-offset-reset";
+    doc.body.append(reset);
+    const legacyKey = config.prefsPrefix + ".primaryScrollbarR";
+    const legacyValue = Zotero.Prefs.get(legacyKey, true);
     const observerCount = factory.toolbarObservers.length;
     factory.registration.callbacks.registerToolbarPreferences(
       config.prefsPrefix,
     );
     try {
-      setPref("toolbarOffsetX", 24);
-      setPref("toolbarOffsetY", -24);
+      Zotero.Prefs.set(legacyKey, 123, true);
+      await addon.hooks.onPrefsEvent("load", {
+        window: { document: doc } as Window,
+      });
+      for (const input of inputs) {
+        input.value = "24";
+        input.dispatchEvent(new window.Event("change"));
+      }
       await waitFor(
         () => bar.getBoundingClientRect().left > initial.left + 20,
         "toolbar preference update",
@@ -321,6 +342,16 @@ describe("split reader integration", function () {
       const moved = bar.getBoundingClientRect();
       assert.closeTo(moved.left - initial.left, 24, 1);
       assert.closeTo(moved.top - initial.top, -24, 1);
+
+      reset.click();
+      assert.deepEqual(
+        inputs.map((input) => input.value),
+        ["0", "0"],
+      );
+      assert.equal(getPref("toolbarOffsetX"), 0);
+      assert.equal(getPref("toolbarOffsetY"), 0);
+      assert.closeTo(bar.getBoundingClientRect().top, initial.top, 1);
+      assert.equal(Zotero.Prefs.get(legacyKey, true), 123);
 
       for (const offset of [-1000000, 1000000]) {
         setPref("toolbarOffsetX", offset);
@@ -333,6 +364,9 @@ describe("split reader integration", function () {
         assert.isAtMost(rect.bottom, bounds.bottom + 1);
       }
     } finally {
+      addon.data.prefs = previousPrefs;
+      if (legacyValue === undefined) Zotero.Prefs.clear(legacyKey, true);
+      else Zotero.Prefs.set(legacyKey, legacyValue, true);
       setPref("toolbarOffsetX", x);
       setPref("toolbarOffsetY", y);
       for (const id of factory.toolbarObservers.splice(observerCount))

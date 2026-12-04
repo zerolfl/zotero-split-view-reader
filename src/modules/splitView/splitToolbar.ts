@@ -30,7 +30,7 @@ export function installSplitToolbar(
   style.textContent = `
     .svr-split-toolbar { position:absolute; z-index:101; display:flex; flex-direction:column; gap:4px; padding:5px;
       left:clamp(20px,calc(clamp(200px,var(--split-position,50%),100% - 200px) + var(--toolbar-x)),calc(100% - 20px));
-      top:clamp(min(85px,50%),calc(50% + var(--toolbar-y)),max(50%,100% - 85px));
+      top:clamp(min(85px,50%),calc(50% - var(--toolbar-y)),max(50%,100% - 85px));
       transform:translate(-50%,-50%); max-height:100%; overflow:auto; box-sizing:border-box;
       color:CanvasText; background:Canvas; border:1px solid GrayText; border-radius:9px; opacity:.18; transition:opacity .16s ease .35s; }
     .svr-split-toolbar:hover,.svr-split-toolbar:has(:focus-visible) { opacity:1; transition-delay:0s }

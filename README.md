@@ -46,7 +46,7 @@ Change the shortcut in `Edit` → `Settings` → `Split-View Reader` → `Comman
 
 Hover over the divider or tab to its buttons. Swap PDFs and Separate Views apply to the whole tab. For Primary View, Change PDF and Match View, choose the left or right half to act on that pane. Match copies the opposite pane’s position and zoom. Click the selected Primary half again to turn off sync. Each reader has a Close This View button above its PDF.
 
-Appearance settings let you offset the toolbar horizontally and vertically in pixels.
+Appearance settings let you offset the toolbar horizontally and vertically in pixels. Positive offsets move it right or up, negative offsets move it left or down, and zero centers it on each axis.
 
 - Zooming with `Ctrl + mouse wheel` stays independently controlled in the current view and does not trigger sync.
 
