@@ -37,16 +37,16 @@ export function createSplitToolbar(
       transform:translate(clamp(0px,var(--anchor-x) + var(--toolbar-x) - 50%,100cqw - 100%),
                           clamp(0px,50cqh - var(--toolbar-y) - 50%,100cqh - 100%));
       max-width:100%; max-height:100%; overflow:auto; box-sizing:border-box;
-      color:CanvasText; background:Canvas; border:1px solid GrayText; border-radius:6px; opacity:.18; transition:opacity .16s ease .35s; }
-    .svr-split-toolbar:hover,.svr-split-toolbar:has(:focus-visible) { opacity:1; transition-delay:0s }
+      color:CanvasText; background:Canvas; border:1px solid GrayText; border-radius:6px; opacity:.18; transition:opacity .7s cubic-bezier(.4,0,.2,1) .4s; }
+    .svr-split-toolbar:hover,.svr-split-toolbar:has(:focus-visible) { opacity:1; transition:opacity .16s ease-out }
     .svr-split-toolbar.svr-toolbar-preview { position:relative; transform:none; opacity:1; transition:none; width:max-content; max-height:none; flex:none }
     .svr-split-toolbar .action { position:relative; display:flex; width:28px; min-height:28px; border-radius:4px; overflow:hidden; direction:ltr }
     .svr-split-toolbar .action::after { content:""; position:absolute; inset:5px; background:currentColor; mask:var(--icon) center/contain no-repeat; pointer-events:none }
-    .svr-split-toolbar button { appearance:none; flex:1; min-width:0; margin:0; padding:0; border:0; background:transparent; cursor:pointer }
+    .svr-split-toolbar button { appearance:none; flex:1; min-width:0; margin:0; padding:0; border:0; border-radius:0; box-shadow:none; background:transparent; cursor:pointer }
     .svr-split-toolbar button + button { border-left:1px solid color-mix(in srgb,CanvasText 18%,transparent) }
     .svr-split-toolbar button:hover { background:color-mix(in srgb,currentColor 16%,transparent) }
     .svr-split-toolbar button[aria-pressed=true] { background:color-mix(in srgb,AccentColor 55%,transparent) }
-    .svr-split-toolbar button:focus-visible { outline:2px solid AccentColor; outline-offset:-2px }
+    .svr-split-toolbar button:focus-visible { outline:2px solid AccentColor; outline-offset:-2px; box-shadow:none }
     .svr-split-toolbar .action:has(button:disabled) { opacity:.5 }
   `;
   bar.append(style);
