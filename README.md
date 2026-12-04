@@ -42,23 +42,13 @@ Change the shortcut in `Edit` → `Settings` → `Split-View Reader` → `Comman
   <img src="doc/command-example.png" width="650" alt="Command Palette" />
 </p>
 
-### Right-Click Context Menu
+### Split toolbar
 
-Right-click in either pane to access these options in an open split-view reader tab:
+Hover over the divider or tab to its buttons. Swap PDFs and Separate Views apply to the whole tab. For Primary View, Change PDF and Match View, choose the left or right half to act on that pane. Match copies the opposite pane’s position and zoom. Click the selected Primary half again to turn off sync. Each reader has a Close This View button above its PDF.
 
-| Option                                       | Description                                                  |
-| -------------------------------------------- | ------------------------------------------------------------ |
-| **Swap PDFs**                                | Swap the PDFs between left and right panes                   |
-| **Separate Views**                           | Restore the split readers as regular Zotero tabs             |
-| **Close This View**                          | Close the right-clicked pane                                 |
-| **Set as Primary View / Unset Primary View** | Set or clear primary control for the right-clicked pane      |
-| **Change PDF in This View**                  | Replace the PDF in the right-clicked pane                    |
-| **Match This View to Left/Right View**       | Sync the right-clicked pane's position and zoom to the other |
-
-Some notes:
+Appearance settings let you offset the toolbar horizontally and vertically in pixels.
 
 - Zooming with `Ctrl + mouse wheel` stays independently controlled in the current view and does not trigger sync.
-- Action sync is active only while a primary view exists. Use **Unset Primary View** from the right-click menu to turn sync off.
 
 ### Settings
 
