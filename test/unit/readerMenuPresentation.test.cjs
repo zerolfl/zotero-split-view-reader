@@ -33,8 +33,12 @@ test("localizes menu labels and builds addon icon URIs", () => {
   const { presentation, strings } = setup();
 
   assert.equal(
-    presentation.getCloseViewMenuLabel(),
-    "splitview-close-menu-label:",
+    presentation.getCloseViewMenuLabel("left"),
+    "splitview-close-menu-label:left",
+  );
+  assert.equal(
+    presentation.getCloseViewMenuLabel("right"),
+    "splitview-close-menu-label:right",
   );
   assert.equal(
     presentation.getOpenAnotherPDFMenuLabel(),
@@ -52,7 +56,7 @@ test("localizes menu labels and builds addon icon URIs", () => {
     presentation.getIconURI("icon.svg"),
     "chrome://split-view/content/icons/icon.svg",
   );
-  assert.equal(strings.length, 4);
+  assert.equal(strings.length, 5);
 });
 
 test("styles native menu icons", () => {

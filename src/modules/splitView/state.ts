@@ -39,7 +39,6 @@ export function createSplitTabState(
     ctrlPressed: false,
     zoomingCount: 0,
     timeoutIds: [],
-    toolbarCloseObservers: [],
     contextPaneObserver: null,
     leftViewerContainer: null,
     rightViewerContainer: null,

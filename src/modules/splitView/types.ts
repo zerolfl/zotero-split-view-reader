@@ -7,11 +7,6 @@ export interface TrackedEventListener {
   options?: boolean | AddEventListenerOptions;
 }
 
-export interface ToolbarCloseObserver {
-  side: SplitSide;
-  observer: MutationObserver;
-}
-
 export interface SplitTabState {
   tabID: string;
   ownerWindow: Window;
@@ -41,7 +36,6 @@ export interface SplitTabState {
   zoomingCount: number;
   eventListeners: TrackedEventListener[];
   timeoutIds: number[];
-  toolbarCloseObservers: ToolbarCloseObserver[];
   contextPaneObserver: MutationObserver | null;
   leftViewerContainer: Element | null;
   rightViewerContainer: Element | null;

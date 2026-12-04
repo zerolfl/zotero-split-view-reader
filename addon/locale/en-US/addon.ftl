@@ -15,7 +15,12 @@ splitview-btn-open = Open
 splitview-btn-cancel = Cancel
 splitview-loaded = Loaded
 splitview-no-open-pdf = No open PDF found
-splitview-close-menu-label = Close This View
+splitview-close-menu-label =
+    { $side ->
+        [left] Close Left View
+        [right] Close Right View
+       *[other] Close This View
+    }
 splitview-searching = Searching PDFs...
 splitview-not-found = No PDF found
 splitview-set-primary =

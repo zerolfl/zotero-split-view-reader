@@ -24,7 +24,6 @@ import { SplitReadAloudService } from "./splitView/readAloud";
 import { SplitReadAloudCoordinator } from "./splitView/readAloudCoordinator";
 import { SplitTabTitleService } from "./splitView/tabTitles";
 import { SplitTabContextMenu } from "../platform/tabContextMenu";
-import { installCloseButton } from "../platform/readerToolbar";
 
 import { SplitReaderContextMenu } from "./splitView/readerContextMenu";
 import { SplitLibraryFlow } from "./splitView/libraryFlow";
@@ -59,7 +58,6 @@ import { SplitTabCleanup } from "./splitView/tabCleanup";
 import { SplitSessionRestore } from "./splitView/sessionRestore";
 import { SplitReaderInitialization } from "./splitView/readerInitialization";
 import { SplitViewNotifications } from "./splitView/notifications";
-import { SplitReaderToolbar } from "./splitView/readerToolbar";
 import { SplitViewDelayedSetup } from "./splitView/delayedSetup";
 import { SplitViewRegistration } from "./splitView/registration";
 import { libraryPane } from "../platform/libraryPane";
@@ -291,15 +289,6 @@ export class SplitViewFactory {
     startSyncPolling: (tabID) => this.sync.startSyncPolling(tabID),
   });
   private static readerHost = new SplitReaderHost();
-  private static readerToolbar = new SplitReaderToolbar({
-    getState: (tabID) => this.stateStore.get(tabID) || null,
-    isBrowserAlive: (browser) => readerRuntime.isBrowserAlive(browser),
-    hasActiveSplitState: (tabID) => this.stateStore.hasActive(tabID),
-    getCloseLabel: () => this.menuPresentation.getCloseViewMenuLabel(),
-    closeSide: (tabID, side) =>
-      void this.lifecycle.revertToSingleReader(tabID, side),
-    installButton: (browser, options) => installCloseButton(browser, options),
-  });
   private static readerInitialization = new SplitReaderInitialization(
     this.readerHost,
     {
@@ -328,8 +317,7 @@ export class SplitViewFactory {
         reportAnnotationFailure(browser, error),
       toggleContextPane: (tabID) =>
         this.splitContextPane.toggleForReader(tabID),
-      afterReady: (tabID, browser, side) => {
-        this.readerToolbar.installCloseButton(tabID, browser, side);
+      afterReady: (_tabID, browser, side) => {
         if (side === "left") splitContextPane.hideReaderSidenav(browser);
         else splitContextPane.injectReaderHandler(browser);
       },
@@ -366,6 +354,7 @@ export class SplitViewFactory {
           ),
         change: (side) => void this.pdfReplacement.selectAndLoad(tabID, side),
         match: (side) => this.sync.syncPositionAndScale(tabID, side),
+        close: (side) => void this.lifecycle.revertToSingleReader(tabID, side),
       }),
     initializeReader: (...args) =>
       this.readerInitialization.initialize(...args),

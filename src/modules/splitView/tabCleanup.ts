@@ -47,7 +47,6 @@ export class SplitTabCleanup {
 
     const eventListeners = [...state.eventListeners];
     const timeoutIds = [...state.timeoutIds];
-    const toolbarCloseObservers = [...state.toolbarCloseObservers];
     const sidebarToggleTimers = [...state.sidebarToggleTimers];
     const resizeTimerId = state.resizeTimerId;
     const contextPaneObserver = state.contextPaneObserver;
@@ -55,7 +54,6 @@ export class SplitTabCleanup {
 
     state.eventListeners = [];
     state.timeoutIds = [];
-    state.toolbarCloseObservers = [];
     state.sidebarToggleTimers = [];
     state.leftViewerContainer = null;
     state.rightViewerContainer = null;
@@ -77,7 +75,6 @@ export class SplitTabCleanup {
 
     if (win) this.removeActiveClass(tabID, win);
     this.removeEventListeners(tabID, eventListeners);
-    this.disconnectToolbarObservers(tabID, toolbarCloseObservers);
     this.removeDragOverlay(tabID, dragOverlay);
     if (win)
       this.clearTimers(
@@ -114,21 +111,6 @@ export class SplitTabCleanup {
       } catch (error) {
         this.deps.debug(
           `Split view: cleanup ${tabID} - removeEventListener(${type}) failed: ${error}`,
-        );
-      }
-    }
-  }
-
-  private disconnectToolbarObservers(
-    tabID: string,
-    entries: SplitTabState["toolbarCloseObservers"],
-  ): void {
-    for (const { observer } of entries) {
-      try {
-        observer.disconnect();
-      } catch (error) {
-        this.deps.debug(
-          `Split view: cleanup ${tabID} - toolbar observer disconnect failed: ${error}`,
         );
       }
     }

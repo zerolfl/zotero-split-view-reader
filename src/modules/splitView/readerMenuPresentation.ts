@@ -26,8 +26,8 @@ export class ReaderMenuPresentation {
     );
   }
 
-  getCloseViewMenuLabel(): string {
-    return this.getString("splitview-close-menu-label");
+  getCloseViewMenuLabel(side: SplitSide): string {
+    return this.getString("splitview-close-menu-label", { args: { side } });
   }
 
   getOpenAnotherPDFMenuLabel(): string {

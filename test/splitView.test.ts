@@ -258,24 +258,21 @@ describe("split reader integration", function () {
     assert.notEqual(state.leftBrowser, state.rightBrowser);
   });
 
-  it("adds a localized close button beside each reader's find control", async function () {
+  it("adds localized close controls to the split toolbar without changing reader toolbars", async function () {
     const state = await open(false);
-    for (const side of ["left", "right"] as const) {
+    const buttons = state.container.querySelectorAll<HTMLButtonElement>(
+      ".svr-split-toolbar .action:last-child button",
+    );
+    assert.lengthOf(buttons, 2);
+    for (const [index, side] of (["left", "right"] as const).entries()) {
+      const title = factory.menuPresentation.getCloseViewMenuLabel(side);
+      assert.equal(buttons[index].title, title);
+      assert.equal(buttons[index].getAttribute("tooltiptext"), title);
+      assert.equal(buttons[index].getAttribute("aria-label"), title);
       const browser = state[`${side}Browser`];
       const document = (browser.contentWindow as any).wrappedJSObject.document;
-      const findButton = document.querySelector(
-        ".toolbar .end .toolbar-button.find",
-      );
-      const closeButton = document.getElementById(`split-view-close-${side}`);
-
-      assert.ok(findButton);
-      assert.ok(closeButton);
-      assert.strictEqual(findButton.nextElementSibling, closeButton);
-      assert.equal(
-        closeButton.getAttribute("aria-label"),
-        factory.menuPresentation.getCloseViewMenuLabel(),
-      );
-      assert.ok(document.getElementById("split-view-close-button-style"));
+      assert.isNull(document.getElementById(`split-view-close-${side}`));
+      assert.isNull(document.getElementById("split-view-close-button-style"));
     }
   });
 
@@ -877,7 +874,9 @@ describe("split reader integration", function () {
         scale: 125,
       });
       state.container
-        .querySelectorAll(".svr-split-toolbar .action:last-child button")[0]
+        .querySelectorAll(
+          ".svr-split-toolbar .action:nth-last-child(2) button",
+        )[0]
         .click();
       await waitFor(() => !state.syncPaused);
       const first = readerView.getImmediateViewStateFromReader(readers[0]);
@@ -1211,88 +1210,62 @@ describe("split reader integration", function () {
     assert.equal(data.activeSide, "right");
   });
 
-  it("closes one side and keeps the other reader position", async function () {
-    const state = await open(false);
-    setPrimarySide(state.tabID, null);
-    const leftReader = readerRuntime.getInternalReaderFromBrowser(
-      state.leftBrowser,
-    );
-    const rightReader = readerRuntime.getInternalReaderFromBrowser(
-      state.rightBrowser,
-    );
-    await readerView.applyViewStateToReader(leftReader, {
-      pageIndex: 0,
-      scale: 100,
-    });
-    await readerView.applyViewStateToReader(rightReader, {
-      pageIndex: 1,
-      scale: 125,
-    });
-    assert.equal(
-      readerView.getImmediateViewStateFromBrowser(state.rightBrowser).pageIndex,
-      1,
-      "visible right reader position before closing",
-    );
+  for (const samePDF of [false, true]) {
+    for (const side of ["left", "right"] as const) {
+      it(`closes the ${side} view using the toolbar and keeps the other ${samePDF ? "same-PDF" : "different-PDF"} position`, async function () {
+        const state = await open(samePDF);
+        setPrimarySide(state.tabID, null);
+        const keepLeft = side === "right";
+        factory.interactions.activateSide(
+          state.tabID,
+          keepLeft ? "left" : "right",
+          Zotero.getMainWindow(),
+        );
+        for (const [readerSide, pageIndex, scale] of [
+          ["left", 0, 100],
+          ["right", 1, 125],
+        ] as const) {
+          const reader = readerRuntime.getInternalReaderFromBrowser(
+            state[`${readerSide}Browser`],
+          );
+          await readerView.applyViewStateToReader(reader, { pageIndex, scale });
+        }
 
-    await factory.lifecycle.revertToSingleReader(state.tabID, "left");
+        await clickToolbarAction(
+          state.container.querySelectorAll<HTMLButtonElement>(
+            ".svr-split-toolbar .action:last-child button",
+          )[side === "left" ? 0 : 1],
+          factory.lifecycle,
+          "revertToSingleReader",
+        );
 
-    assert.isUndefined(factory.stateStore.get(state.tabID));
-    const tabs = (Zotero.getMainWindow().Zotero_Tabs as any)._tabs;
-    const readers = tabs.filter(
-      (tab: any) =>
-        tab.data?.itemID === left.id || tab.data?.itemID === right.id,
-    );
-    assert.lengthOf(readers, 1);
-    assert.equal(readers[0].data.itemID, right.id);
-    assert.isUndefined(readers[0].data.isSplitView);
-    await waitFor(() => {
-      const reader = Zotero.Reader.getByTabID(readers[0].id);
-      return !!reader && !!readerView.getImmediateViewStateFromReader(reader);
-    });
-    const keptReader = Zotero.Reader.getByTabID(readers[0].id);
-    await readerRuntime.waitForReaderReady(keptReader);
-    assert.equal(
-      readerView.getImmediateViewStateFromReader(keptReader).pageIndex,
-      1,
-    );
-  });
-
-  it("closing one same-PDF side keeps that side's independent position", async function () {
-    const state = await open(true);
-    setPrimarySide(state.tabID, null);
-    const leftReader = readerRuntime.getInternalReaderFromBrowser(
-      state.leftBrowser,
-    );
-    const rightReader = readerRuntime.getInternalReaderFromBrowser(
-      state.rightBrowser,
-    );
-    await readerView.applyViewStateToReader(leftReader, {
-      pageIndex: 0,
-      scale: 100,
-    });
-    await readerView.applyViewStateToReader(rightReader, {
-      pageIndex: 1,
-      scale: 125,
-    });
-
-    await factory.lifecycle.revertToSingleReader(state.tabID, "left");
-
-    assert.isUndefined(factory.stateStore.get(state.tabID));
-    const tabs = (Zotero.getMainWindow().Zotero_Tabs as any)._tabs;
-    const readers = tabs.filter((tab: any) => tab.data?.itemID === left.id);
-    assert.lengthOf(readers, 1);
-    const keptReader = Zotero.Reader.getByTabID(readers[0].id);
-    assert.ok(keptReader);
-    await readerRuntime.waitForReaderReady(keptReader);
-    assert.equal(
-      readerView.getImmediateViewStateFromReader(keptReader).pageIndex,
-      1,
-    );
-    assert.equal(
-      readerView.getImmediateViewStateFromReader(keptReader).scale,
-      125,
-    );
-  });
+        assert.isUndefined(factory.stateStore.get(state.tabID));
+        const tabs = (Zotero.getMainWindow().Zotero_Tabs as any)._tabs;
+        const readers = tabs.filter(
+          (tab: any) =>
+            tab.data?.itemID === left.id || tab.data?.itemID === right.id,
+        );
+        assert.lengthOf(readers, 1);
+        assert.equal(
+          readers[0].data.itemID,
+          keepLeft || samePDF ? left.id : right.id,
+        );
+        assert.isUndefined(readers[0].data.isSplitView);
+        await waitFor(() => {
+          const reader = Zotero.Reader.getByTabID(readers[0].id);
+          return (
+            !!reader && !!readerView.getImmediateViewStateFromReader(reader)
+          );
+        });
+        const keptReader = Zotero.Reader.getByTabID(readers[0].id);
+        await readerRuntime.waitForReaderReady(keptReader);
+        const viewState =
+          readerView.getImmediateViewStateFromReader(keptReader);
+        assert.equal(viewState.pageIndex, keepLeft ? 0 : 1);
+        assert.equal(viewState.scale, keepLeft ? 100 : 125);
+      });
+    }
+  }
 
   it("replaces one reader with the selected PDF and rebinds same-PDF state", async function () {
     const state = await open(false);

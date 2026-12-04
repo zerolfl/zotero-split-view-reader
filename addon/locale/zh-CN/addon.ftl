@@ -15,7 +15,12 @@ splitview-btn-open = 打开
 splitview-btn-cancel = 取消
 splitview-loaded = 已加载
 splitview-no-open-pdf = 未找到已打开的 PDF
-splitview-close-menu-label = 关闭此视图
+splitview-close-menu-label =
+    { $side ->
+        [left] 关闭左侧视图
+        [right] 关闭右侧视图
+       *[other] 关闭此视图
+    }
 splitview-searching = 搜索 PDF 中...
 splitview-not-found = 未找到 PDF
 splitview-set-primary =

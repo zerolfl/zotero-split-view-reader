@@ -16,7 +16,6 @@ function setup({
     rightBrowser: "right-browser",
     eventListeners: [],
     timeoutIds: [1, 2],
-    toolbarCloseObservers: [],
     sidebarToggleTimers: [3],
     resizeTimerId: 4,
     contextPaneObserver: {
@@ -73,15 +72,11 @@ test("unloads readers before clearing tracked resources and stops sync first", (
     removeEventListener: (...args) =>
       fixture.events.push(["listener", ...args]),
   };
-  const observer = {
-    disconnect: () => fixture.events.push(["toolbar-observer"]),
-  };
   fixture.state.eventListeners.push({
     target: listenerTarget,
     type: "click",
     listener: () => {},
   });
-  fixture.state.toolbarCloseObservers.push({ observer });
 
   fixture.cleanup.cleanup("split");
 
@@ -89,7 +84,6 @@ test("unloads readers before clearing tracked resources and stops sync first", (
   assert.ok(names.indexOf("unload") < names.indexOf("stop-sync"));
   assert.ok(names.indexOf("stop-sync") < names.indexOf("remove-state"));
   assert.ok(names.includes("listener"));
-  assert.ok(names.includes("toolbar-observer"));
   assert.ok(names.includes("context-observer"));
   assert.equal(fixture.state.eventListeners.length, 0);
   assert.equal(fixture.state.timeoutIds.length, 0);
@@ -136,13 +130,6 @@ test("continues cleanup when individual listener or timer releases fail", () => 
     type: "keydown",
     listener: () => {},
   });
-  fixture.state.toolbarCloseObservers.push({
-    observer: {
-      disconnect: () => {
-        throw new Error("observer failure");
-      },
-    },
-  });
   fixture.state.dragOverlay = {
     parentNode: {},
     remove: () => {
@@ -152,7 +139,7 @@ test("continues cleanup when individual listener or timer releases fail", () => 
 
   fixture.cleanup.cleanup("split");
 
-  assert.equal(fixture.events.filter(([name]) => name === "debug").length, 7);
+  assert.equal(fixture.events.filter(([name]) => name === "debug").length, 6);
   assert.ok(fixture.events.some(([name]) => name === "unregister-notifier"));
 });
 

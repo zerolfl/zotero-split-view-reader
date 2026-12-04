@@ -8,6 +8,7 @@ interface ToolbarActions {
   primary(side: SplitSide): void;
   change(side: SplitSide): void;
   match(side: SplitSide): void;
+  close(side: SplitSide): void;
 }
 
 export function installSplitToolbar(
@@ -76,6 +77,7 @@ export function installSplitToolbar(
   const primary = row("primary_window_24dp.svg");
   const change = row("file_open_24dp.svg");
   const match = row("sync_24dp.svg");
+  const close = row("close_24dp.svg");
   const sideLabel = (side: SplitSide) =>
     labels.getString(`splitview-toolbar-${side}`);
   for (const side of ["left", "right"] as const) {
@@ -92,6 +94,9 @@ export function installSplitToolbar(
       match,
       sideLabel(side) + " · " + labels.getSyncPositionMenuLabel(side),
       () => actions.match(side),
+    );
+    button(close, labels.getCloseViewMenuLabel(side), () =>
+      actions.close(side),
     );
   }
   host.appendChild(bar);

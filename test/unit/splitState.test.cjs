@@ -44,7 +44,6 @@ test("creates a split tab state with isolated interaction and cleanup defaults",
   assert.equal(state.readAloudStatuses.right, null);
   assert.equal(state.sidebarToggleTimers.length, 0);
   assert.equal(state.timeoutIds.length, 0);
-  assert.equal(state.toolbarCloseObservers.length, 0);
   assert.equal(state.scrollHandler, null);
   assert.equal(state.scrollHandlerBrowser, null);
   assert.equal(state.contextPaneObserver, null);
