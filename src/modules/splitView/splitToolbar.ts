@@ -80,24 +80,17 @@ export function createSplitToolbar(
   const change = row("change", "file_open_24dp.svg");
   const match = row("match", "sync_24dp.svg");
   const close = row("close", "close_24dp.svg");
-  const sideLabel = (side: SplitSide) =>
-    labels.getString(`splitview-toolbar-${side}`);
   for (const side of ["left", "right"] as const) {
-    const initialTitle =
-      sideLabel(side) + " · " + labels.getSetPrimaryMenuLabel("other");
+    const initialTitle = labels.getSetPrimaryMenuLabel("other", side);
     primaryButtons.set(
       side,
       button(primary, initialTitle, () => actions?.primary(side)),
     );
-    button(
-      change,
-      sideLabel(side) + " · " + labels.getOpenAnotherPDFMenuLabel(),
-      () => actions?.change(side),
+    button(change, labels.getOpenAnotherPDFMenuLabel(side), () =>
+      actions?.change(side),
     );
-    button(
-      match,
-      sideLabel(side) + " · " + labels.getSyncPositionMenuLabel(side),
-      () => actions?.match(side),
+    button(match, labels.getSyncPositionMenuLabel(side), () =>
+      actions?.match(side),
     );
     button(close, labels.getCloseViewMenuLabel(side), () =>
       actions?.close(side),
@@ -146,10 +139,10 @@ export function installSplitToolbar(
     for (const [side, btn] of primaryButtons) {
       const selected = state.primarySide === side;
       btn.setAttribute("aria-pressed", String(selected));
-      btn.title =
-        sideLabelFor(labels, side) +
-        " · " +
-        labels.getSetPrimaryMenuLabel(selected ? "current" : "other");
+      btn.title = labels.getSetPrimaryMenuLabel(
+        selected ? "current" : "other",
+        side,
+      );
       btn.setAttribute("tooltiptext", btn.title);
       btn.setAttribute("aria-label", btn.title);
     }
@@ -157,8 +150,4 @@ export function installSplitToolbar(
     position.update();
   };
   state.updateToolbar();
-}
-
-function sideLabelFor(labels: ReaderMenuPresentation, side: SplitSide) {
-  return labels.getString(`splitview-toolbar-${side}`);
 }

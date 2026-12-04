@@ -24,18 +24,24 @@ splitview-close-menu-label =
 splitview-searching = Searching PDFs...
 splitview-not-found = No PDF found
 splitview-set-primary =
-    { $state ->
-        [current] Unset Primary View
-        [none] Set as Primary View
+    { $side ->
+        [left] Set Left View as Primary View
+        [right] Set Right View as Primary View
        *[other] Set as Primary View
+    }
+splitview-unset-primary =
+    { $side ->
+        [left] Unset Left View as Primary View
+        [right] Unset Right View as Primary View
+       *[other] Unset Primary View
     }
 splitview-primary-set = Set as primary view
 splitview-closed = Split view closed
 splitview-same-pdf-loaded = Same PDF split view loaded
 splitview-sync-position =
     { $side ->
-        [left] Match This View to Left View
-        [right] Match This View to Right View
+        [left] Match Left View to Right View
+        [right] Match Right View to Left View
        *[other] Match View Position & Zoom
     }
 splitview-position-synced = Position and zoom synced
@@ -46,7 +52,12 @@ splitview-last-page-reached =
        *[other] The view has reached the last page
     }
 splitview-separate-views = Separate Views
-splitview-open-another = Change PDF in This View
+splitview-open-another =
+    { $side ->
+        [left] Change PDF in Left View
+        [right] Change PDF in Right View
+       *[other] Change PDF in This View
+    }
 splitview-swap-pdf = Swap PDFs
 splitview-command-label = Split View Reader
 splitview-command-placeholder = Select a command...
@@ -59,6 +70,3 @@ splitview-select-second-pdf = Type to search or Esc to exit
 splitview-select-reader-attachment = Type to search or Esc to exit
 splitview-no-open-attachment = No open reader attachment found
 splitview-attachment-not-found = No reader attachment found
-
-splitview-toolbar-left = Left view
-splitview-toolbar-right = Right view

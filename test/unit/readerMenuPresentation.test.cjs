@@ -41,22 +41,26 @@ test("localizes menu labels and builds addon icon URIs", () => {
     "splitview-close-menu-label:right",
   );
   assert.equal(
-    presentation.getOpenAnotherPDFMenuLabel(),
-    "splitview-open-another:",
+    presentation.getOpenAnotherPDFMenuLabel("left"),
+    "splitview-open-another:left",
   );
   assert.equal(
     presentation.getSyncPositionMenuLabel("left"),
-    "splitview-sync-position:right",
+    "splitview-sync-position:left",
   );
   assert.equal(
-    presentation.getSetPrimaryMenuLabel("none"),
-    "splitview-set-primary:none",
+    presentation.getSetPrimaryMenuLabel("none", "left"),
+    "splitview-set-primary:left",
+  );
+  assert.equal(
+    presentation.getSetPrimaryMenuLabel("current", "right"),
+    "splitview-unset-primary:right",
   );
   assert.equal(
     presentation.getIconURI("icon.svg"),
     "chrome://split-view/content/icons/icon.svg",
   );
-  assert.equal(strings.length, 5);
+  assert.equal(strings.length, 6);
 });
 
 test("styles native menu icons", () => {

@@ -30,18 +30,23 @@ export class ReaderMenuPresentation {
     return this.getString("splitview-close-menu-label", { args: { side } });
   }
 
-  getOpenAnotherPDFMenuLabel(): string {
-    return this.getString("splitview-open-another");
+  getOpenAnotherPDFMenuLabel(side: SplitSide): string {
+    return this.getString("splitview-open-another", { args: { side } });
   }
 
-  getSyncPositionMenuLabel(currentSide: SplitSide | null): string {
-    if (!currentSide) return this.getString("splitview-sync-position");
+  getSyncPositionMenuLabel(side: SplitSide): string {
     return this.getString("splitview-sync-position", {
-      args: { side: currentSide === "left" ? "right" : "left" },
+      args: { side },
     });
   }
 
-  getSetPrimaryMenuLabel(state: PrimaryViewMenuConfig["menuState"]): string {
-    return this.getString("splitview-set-primary", { args: { state } });
+  getSetPrimaryMenuLabel(
+    state: PrimaryViewMenuConfig["menuState"],
+    side: SplitSide,
+  ): string {
+    return this.getString(
+      state === "current" ? "splitview-unset-primary" : "splitview-set-primary",
+      { args: { side } },
+    );
   }
 }
