@@ -2,14 +2,16 @@
   <html:link rel="localization" href="__addonRef__-preferences.ftl" />
   <html:style>
     groupbox.svr-section { --svr-section-background: rgb(237, 237, 237);
-    box-sizing: border-box; margin: 8px 0; padding: 0 14px 8px; border: 1px
+    box-sizing: border-box; margin: 8px 0; padding: 0 14px 12px; border: 1px
     solid var(--fill-quaternary, #c8c8c8); border-radius: 10px; background:
     var(--svr-section-background); } .svr-section-heading { display: block;
     margin: 0 -14px 8px; padding: 8px 14px 9px; border-bottom: 1px solid
     var(--fill-quaternary, #d0d0d0); border-radius: 10px 10px 0 0; background:
     var(--svr-section-background); } .svr-section-title { margin: 0; font-size:
     1.1em; font-weight: 600; } .svr-setting-row { margin: 4px 0; }
-    .svr-setting-desc { margin: 2px 0 6px; font-size: 0.9em; opacity: 0.7; }
+    .svr-setting-divider { margin-top: 4px; padding-top: 10px; border-top: 1px
+    solid color-mix(in srgb, var(--fill-quaternary, #d0d0d0) 75%, transparent);
+    } .svr-setting-desc { margin: 2px 0 6px; font-size: 0.9em; opacity: 0.7; }
     .svr-inline-label { margin-right: 8px; } .svr-shortcut-label { white-space:
     nowrap; font-weight: 500; } .svr-shortcut-value { box-sizing: border-box;
     width: 150px; padding: 4px 10px; border: 1px solid var(--fill-quaternary,
@@ -25,15 +27,31 @@
     border-radius: 0; background: transparent; } .svr-offset-row,
     .svr-offset-row label { display: flex; align-items: center; gap: 4px; }
     .svr-offset-row { flex-wrap: wrap; column-gap: 10px; } .svr-offset-row input
-    { box-sizing: border-box; width: 76px; } .svr-toolbar-order-row { display:
-    flex; align-items: flex-start; gap: 16px; margin: 8px 0; }
-    #svr-toolbar-order-preview { flex: 0 0 38px; width: 38px; }
-    .svr-toolbar-preview .action, .svr-toolbar-preview button { cursor: grab; }
-    .svr-toolbar-preview .action:active, .svr-toolbar-preview button:active {
-    cursor: grabbing; } .svr-toolbar-preview .svr-order-dragging { opacity: .35;
-    } .svr-toolbar-preview .svr-order-before { box-shadow: inset 0 2px
-    AccentColor; } .svr-toolbar-preview .svr-order-after { box-shadow: inset 0
-    -2px AccentColor; } .svr-toolbar-order-copy { flex: 1; min-width: 0; }
+    { box-sizing: border-box; width: 76px; } .svr-toolbar-order-section {
+    display: block; } .svr-toolbar-order-title { display: block; margin: 0 0
+    8px; } .svr-toolbar-order-panel { display: flex; align-items: stretch; gap:
+    16px; width: fit-content; max-width: 100%; box-sizing: border-box; margin:
+    0; padding: 10px 14px; border: 1px solid var(--fill-quaternary, #d0d0d0);
+    border-radius: 8px; background: color-mix(in srgb,
+    var(--material-background, Canvas) 60%, transparent); }
+    .svr-toolbar-order-copy { display: flex; flex-direction: column;
+    justify-content: center; align-items: flex-start; gap: 12px; flex: 0 1
+    240px; width: 240px; min-width: 0; } .svr-toolbar-order-copy
+    .svr-setting-desc { margin: 0; line-height: 1.5; } #svr-toolbar-order-reset
+    { margin: 0; } .svr-toolbar-order-stage { display: flex; align-items:
+    center; justify-content: center; flex: none; padding-left: 14px;
+    border-left: 1px solid color-mix(in srgb, var(--fill-quaternary, #d0d0d0)
+    75%, transparent); } #svr-toolbar-order-preview { flex: 0 0 38px; width:
+    38px; } .svr-split-toolbar.svr-toolbar-preview { box-shadow: 0 1px 3px
+    color-mix(in srgb, CanvasText 12%, transparent); }
+    .svr-split-toolbar.svr-toolbar-preview .action,
+    .svr-split-toolbar.svr-toolbar-preview button { cursor: grab; }
+    .svr-split-toolbar.svr-toolbar-preview .action:active,
+    .svr-split-toolbar.svr-toolbar-preview button:active { cursor: grabbing; }
+    .svr-split-toolbar.svr-toolbar-preview .svr-order-dragging { opacity: 0.35;
+    } .svr-split-toolbar.svr-toolbar-preview .svr-order-before { box-shadow:
+    inset 0 2px AccentColor; } .svr-split-toolbar.svr-toolbar-preview
+    .svr-order-after { box-shadow: inset 0 -2px AccentColor; }
   </html:style>
 </linkset>
 <groupbox
@@ -54,7 +72,10 @@
     class="svr-setting-row"
   />
   <description data-l10n-id="pref-follow-focus-desc" class="svr-setting-desc" />
-  <hbox align="center" class="svr-setting-row svr-shortcut-row">
+  <hbox
+    align="center"
+    class="svr-setting-row svr-shortcut-row svr-setting-divider"
+  >
     <html:label
       data-l10n-id="pref-command-shortcut"
       class="svr-inline-label svr-shortcut-label"
@@ -91,7 +112,7 @@
     data-l10n-id="pref-command-shortcut-desc"
     class="svr-setting-desc"
   />
-  <hbox align="center" class="svr-setting-row">
+  <hbox align="center" class="svr-setting-row svr-setting-divider">
     <html:label
       data-l10n-id="pref-split-tabs-title"
       class="svr-inline-label"
@@ -158,7 +179,7 @@
     class="svr-setting-desc"
   />
   <html:div
-    class="svr-offset-row svr-setting-row"
+    class="svr-offset-row svr-setting-row svr-setting-divider"
     role="group"
     aria-labelledby="svr-offset-label"
   >
@@ -177,6 +198,7 @@
     /></html:label>
     <html:button
       id="svr-offset-reset"
+      type="button"
       data-l10n-id="pref-toolbar-offset-reset"
     />
   </html:div>
@@ -184,24 +206,32 @@
     data-l10n-id="pref-toolbar-offset-desc"
     class="svr-setting-desc"
   />
-  <html:div class="svr-toolbar-order-row">
-    <html:div class="svr-toolbar-order-copy">
-      <html:div class="svr-setting-row">
-        <html:label
-          data-l10n-id="pref-toolbar-order"
-          class="svr-inline-label"
-        ></html:label>
+  <html:div
+    class="svr-toolbar-order-section svr-setting-divider"
+    role="group"
+    aria-labelledby="svr-toolbar-order-label"
+  >
+    <html:span
+      id="svr-toolbar-order-label"
+      class="svr-toolbar-order-title"
+      data-l10n-id="pref-toolbar-order"
+    />
+    <html:div class="svr-toolbar-order-panel">
+      <html:div class="svr-toolbar-order-copy">
+        <html:div
+          data-l10n-id="pref-toolbar-order-desc"
+          class="svr-setting-desc"
+        />
         <html:button
           id="svr-toolbar-order-reset"
+          type="button"
           data-l10n-id="pref-toolbar-order-reset"
         />
       </html:div>
-      <html:div
-        data-l10n-id="pref-toolbar-order-desc"
-        class="svr-setting-desc"
-      />
+      <html:div class="svr-toolbar-order-stage">
+        <html:div id="svr-toolbar-order-preview" />
+      </html:div>
     </html:div>
-    <html:div id="svr-toolbar-order-preview" />
   </html:div>
 </groupbox>
 
