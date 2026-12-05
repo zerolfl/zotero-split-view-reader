@@ -44,13 +44,22 @@ Change the shortcut in `Edit` → `Settings` → `Split-View Reader` → `Comman
 
 ### Split toolbar
 
-Hover over the divider toolbar or press Tab to focus its buttons. Swap PDFs and Separate Views apply to the whole tab. For Primary View, Change PDF, Match View and Close This View, choose the left or right half to act on that pane. Match copies the opposite pane’s position and zoom. Click the selected Primary half again to turn off sync. Close This View keeps the other pane open with its position and zoom.
+Hover over the divider toolbar, or press `Tab` to focus its buttons.
 
-Appearance settings let you offset the toolbar by a percentage of the PDF reading area’s width or height. Positive offsets move it right or up, negative offsets move it left or down, and 0% aligns it with the divider and the vertical center of the reading area. Offset inputs stay within the available space, keeping the toolbar below the reader toolbars and inside the reading area.
+<!-- Add screenshot at doc/split-toolbar.png -->
+<p align="center">
+  <img src="doc/split-toolbar.png" width="650" alt="Split Toolbar" />
+</p>
 
-Drag rows in the toolbar preview under Appearance to change their order. Paired halves move together, and changes apply immediately. Use Reset to default to restore the original order.
+Default top-to-bottom actions:
 
-- Zooming with `Ctrl + mouse wheel` stays independently controlled in the current view and does not trigger sync.
+- **Whole tab**: **Swap PDFs**, **Separate Views**.
+- **Left / right pane** (click either half):
+  - **Change PDF**: replace the PDF in that pane.
+  - **Match View**: match that pane's position and zoom to the other side.
+  - **Primary View**: enable sync from that pane; click the active half again to turn sync off.
+  - **Close View**: close that pane while keeping the other pane's position and zoom.
+- `Ctrl + mouse wheel` zooms only the current pane without triggering sync.
 
 ### Settings
 
@@ -59,6 +68,7 @@ Go to `Edit` → `Settings` → Click Split-View Reader to configure:
 - **Follow mouse focus to switch primary view**: When enabled, focus changes can move the primary view between panes that already have an active primary view.
   > If no primary view is set, focus changes do not recreate one; use **Set as Primary View** to enable sync again.
 - **Show Split Tabs as**: Choose how split-view tab titles are displayed without affecting normal Zotero tabs.
+- **Appearance**: Offset the split toolbar by a percentage of the available PDF reading area (clamped to stay below the top toolbars), drag whole rows in the preview to reorder buttons, or reset to default.
 
 <p align="center">
   <img src="doc/svreader-setting.png" width="700" alt="Settings" />
