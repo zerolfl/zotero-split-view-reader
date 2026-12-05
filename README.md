@@ -10,7 +10,7 @@
 **Split-View Reader** is a plugin for [Zotero 8/9/10](https://www.zotero.org/) that enables split-view reading same or different PDFs with optional primary-view action sync.
 
 <p align="center">
-  <img src="doc/example.png" width="1500" alt="Example" />
+  <img src="doc/example.png" width="1200" alt="Example" />
 </p>
 
 ## Features
@@ -44,22 +44,16 @@ Change the shortcut in `Edit` → `Settings` → `Split-View Reader` → `Comman
 
 ### Split toolbar
 
-Hover over the divider toolbar, or press `Tab` to focus its buttons.
-
-<!-- Add screenshot at doc/split-toolbar.png -->
-<p align="center">
-  <img src="doc/split-toolbar.png" width="650" alt="Split Toolbar" />
-</p>
-
 Default top-to-bottom actions:
 
-- **Whole tab**: **Swap PDFs**, **Separate Views**.
-- **Left / right pane** (click either half):
-  - **Change PDF**: replace the PDF in that pane.
-  - **Match View**: match that pane's position and zoom to the other side.
-  - **Primary View**: enable sync from that pane; click the active half again to turn sync off.
-  - **Close View**: close that pane while keeping the other pane's position and zoom.
-- `Ctrl + mouse wheel` zooms only the current pane without triggering sync.
+- **Swap PDFs**: swap the PDFs between panes.
+- **Separate Views**: exit split view and open regular reader tabs.
+- **Change PDF**: replace the PDF in the selected pane.
+- **Match View**: match the selected pane's position and zoom to the other side.
+- **Primary View**: enable sync from the selected pane; click the active half again to turn sync off.
+- **Close View**: close the selected pane while keeping the other pane's position and zoom.
+
+> Zooming with `Ctrl + mouse wheel` stays independently controlled in the current view and does not trigger sync.
 
 ### Settings
 
@@ -71,5 +65,5 @@ Go to `Edit` → `Settings` → Click Split-View Reader to configure:
 - **Appearance**: Offset the split toolbar by a percentage of the available PDF reading area (clamped to stay below the top toolbars), drag whole rows in the preview to reorder buttons, or reset to default.
 
 <p align="center">
-  <img src="doc/svreader-setting.png" width="700" alt="Settings" />
+  <img src="doc/svreader-setting.png" width="600" alt="Settings" />
 </p>
