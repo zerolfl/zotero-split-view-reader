@@ -2,6 +2,7 @@
 
 [![zotero target version](https://img.shields.io/badge/Zotero-8%2F9%2F10-green?style=flat-square&logo=zotero&logoColor=CC2936)](https://www.zotero.org)
 [![Using Zotero Plugin Template](https://img.shields.io/badge/Using-Zotero%20Plugin%20Template-blue?style=flat-square&logo=github)](https://github.com/windingwind/zotero-plugin-template)
+[![Zotero Plugins grade](https://zoteroplugins.org/badge/zotero-split-view-reader.svg)](https://zoteroplugins.org/p/zotero-split-view-reader)
 
 [English](README.md) | [简体中文](doc/README-zhCN.md)
 
