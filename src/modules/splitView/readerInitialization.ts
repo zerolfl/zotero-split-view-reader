@@ -54,6 +54,7 @@ export class SplitReaderInitialization {
   ): Promise<void> {
     const state = this.deps.getState(tabID);
     return this.host.initialize({
+      tabID,
       browser,
       item,
       viewState,

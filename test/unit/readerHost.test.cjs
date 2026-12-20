@@ -56,6 +56,14 @@ test("reader host builds localized config, clones it and runs callbacks after re
       Components: { utils: { cloneInto: (value) => value } },
     },
     {
+      "../../platform/readerToolbar": {
+        connectSplitToolbar: (target, options) => {
+          assert.equal(target, win);
+          assert.equal(options.tabID, "tab");
+          assert.equal(config, undefined);
+          calls.push("toolbar");
+        },
+      },
       "../../platform/readerRuntime": {
         readerRuntime: {
           waitForBrowserLoad: async () => calls.push("browser"),
@@ -84,6 +92,7 @@ test("reader host builds localized config, clones it and runs callbacks after re
   );
   const host = new SplitReaderHost();
   const options = {
+    tabID: "tab",
     browser: { contentWindow: win },
     item,
     viewState: { pageIndex: 2 },
@@ -113,7 +122,7 @@ test("reader host builds localized config, clones it and runs callbacks after re
   };
   await host.initialize(options);
 
-  assert.deepEqual(calls, ["browser", "reader"]);
+  assert.deepEqual(calls, ["browser", "toolbar", "reader"]);
   assert.deepEqual(fetchedFtl, [
     "chrome://zotero/locale/zotero.ftl",
     "chrome://zotero/locale/reader.ftl",

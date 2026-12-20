@@ -5,6 +5,7 @@ import { readerRuntime } from "../src/platform/readerRuntime";
 import { readerView } from "../src/platform/readerView";
 import { annotationStore } from "../src/platform/annotationStore";
 import { readerReadAloud } from "../src/platform/readerReadAloud";
+import { registerReaderEventListener } from "../src/platform/readerEvents";
 import { findReaderZoomButton } from "../src/platform/readerToolbar";
 import { getPref, setPref } from "../src/utils/prefs";
 import { createPDFAttachment } from "./fixtures/pdf";
@@ -72,6 +73,39 @@ describe("split reader integration", function () {
     await Zotero.Promise.delay(700);
     return state;
   }
+
+  it("renders plugin buttons for the correct PDF in each split toolbar", async function () {
+    const dispose = registerReaderEventListener(
+      "renderToolbar",
+      ({ reader, doc, append }) => {
+        if (reader.type !== "pdf") return;
+        const button = doc.createElement("button");
+        button.id = "svr-test-button";
+        button.textContent = String(reader.itemID);
+        append(button);
+      },
+      "toolbar-test@split-view-reader",
+    );
+    try {
+      const state = await open(false);
+      for (const [browser, item] of [
+        [state.leftBrowser, left],
+        [state.rightBrowser, right],
+      ]) {
+        const doc = browser.contentDocument;
+        const buttons = doc.querySelectorAll(".toolbar #svr-test-button");
+        assert.lengthOf(buttons, 1);
+        assert.equal(buttons[0].textContent, String(item.id));
+        const { x, y, width, height } = buttons[0].getBoundingClientRect();
+        assert.equal(
+          doc.elementFromPoint(x + width / 2, y + height / 2),
+          buttons[0],
+        );
+      }
+    } finally {
+      dispose();
+    }
+  });
 
   function readingBounds(state: any) {
     const host = state.container
