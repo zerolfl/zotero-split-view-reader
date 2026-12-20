@@ -85,3 +85,107 @@ export function findReaderZoomButton(
   }
   return null;
 }
+
+// Split panes call createReader directly, bypassing ReaderInstance's customEvent listener.
+export function connectSplitToolbar(
+  win: Window,
+  {
+    browser,
+    item,
+    tabID,
+    isActive,
+  }: {
+    browser: XULBrowserElement;
+    item: Zotero.Item;
+    tabID: string;
+    isActive?: () => boolean;
+  },
+): void {
+  if (typeof (Zotero.Reader as any)._dispatchEvent !== "function") return;
+  const doc = win.document;
+  // Keep a stable identity per pane without registering two readers for one tab.
+  const reader = {
+    tabID,
+    itemID: item.id,
+    type: "pdf",
+    _item: item,
+    _iframe: browser,
+    _iframeWindow: win,
+    _window: browser.ownerDocument?.defaultView,
+    _instanceID: Zotero.Utilities.randomString(),
+    _isUninitialized: false,
+    get _internalReader() {
+      return reader._isUninitialized
+        ? null
+        : (win as any).wrappedJSObject._reader;
+    },
+  };
+
+  // Keep the PDF and sidebar below the second row in narrow panes.
+  const style = doc.createElement("style");
+  style.textContent = `
+    .toolbar .custom-sections > .section {
+      display: inline-flex; align-items: center; flex: none; white-space: nowrap;
+    }
+    @media (max-width: 939px) {
+      body:has(.toolbar .custom-sections > .section) {
+        .toolbar {
+          display: grid !important;
+          grid-template-columns: minmax(0, 1fr) auto;
+          grid-template-rows: 37px 37px;
+          height: 75px !important;
+          padding-inline: 5px;
+        }
+        .toolbar > .start { grid-area: 1 / 1 / 2 / 3; }
+        .toolbar > .center { grid-area: 2 / 1 / 3 / 2; gap: 2px; }
+        .toolbar > .end {
+          grid-area: 2 / 2 / 3 / 3;
+          gap: 3px; max-width: calc(100vw - 52px);
+          justify-content: safe flex-end;
+        }
+        .toolbar > :is(.start, .center, .end) {
+          min-width: 0; overflow-x: auto; scrollbar-width: thin; height: 37px;
+        }
+        .toolbar > :is(.start, .center, .end) > * { flex-shrink: 0; }
+        #split-view, .split-view, #sidebarContainer, .sidebar-resizer { top: 75px !important; }
+      }
+    }
+  `;
+
+  function onCustomEvent(event: Event) {
+    if (event.target !== win || isActive?.() === false) return;
+    const data = (event as CustomEvent).detail?.wrappedJSObject;
+    if (data?.type !== "renderToolbar" || typeof data.append !== "function")
+      return;
+    try {
+      // The reader accepts append only during synchronous event dispatch.
+      (Zotero.Reader as any)._dispatchEvent({
+        type: data.type,
+        doc,
+        reader,
+        params: data.params,
+        append: (...nodes: Element[]) => {
+          if (!style.isConnected) doc.head?.appendChild(style);
+          data.append(
+            ...Components.utils.cloneInto(nodes, win, {
+              wrapReflectors: true,
+              cloneFunctions: true,
+            }),
+          );
+        },
+      });
+    } catch (error) {
+      Zotero.logError(error as Error);
+    }
+  }
+
+  win.addEventListener("customEvent", onCustomEvent);
+  win.addEventListener(
+    "pagehide",
+    () => {
+      reader._isUninitialized = true;
+      win.removeEventListener("customEvent", onCustomEvent);
+    },
+    { once: true },
+  );
+}

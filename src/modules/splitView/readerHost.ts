@@ -1,3 +1,4 @@
+import { connectSplitToolbar } from "../../platform/readerToolbar";
 import { readerRuntime } from "../../platform/readerRuntime";
 import { annotationStore } from "../../platform/annotationStore";
 import { createGetSDTPack } from "../../platform/readerSDT";
@@ -19,6 +20,7 @@ interface ReaderHostCallbacks {
 }
 
 interface ReaderHostConfig {
+  tabID: string;
   browser: XULBrowserElement;
   item: Zotero.Item;
   viewState?: any;
@@ -135,6 +137,7 @@ export class SplitReaderHost {
     });
 
     checkActive();
+    connectSplitToolbar(win, options);
     wrappedWin.createReader(
       Components.utils.cloneInto(readerConfig, win, {
         wrapReflectors: true,
